@@ -1,0 +1,2654 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#eef3fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)" />
+  <!-- 폰 바탕화면 앱 설치(PWA) — 정적 매니페스트·서비스워커·아이콘을 같은 폴더에 함께 배포한다 -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="application-name" content="에이전트 협업 빌딩" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="협업 빌딩" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>에이전트 협업 빌딩</title>
+  <style>
+    /* ============================================================
+       v4 — 야간 관제탑(night control tower) 톤
+       건물 일러스트의 황금 네온 + 짙은 밤색을 UI 크롬에 그대로 이어받는다.
+       유리(glass)는 이름표·탭바 같은 '틀'에만, 데이터 카드는 불투명.
+       ============================================================ */
+    :root{
+      --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+      --display: "Do Hyeon", "Pretendard", -apple-system, sans-serif;
+      --num: "Barlow Condensed", "Pretendard", sans-serif;
+
+      --ink:#0a1730; --ink2:#2b3a53; --mut:#5c6b84; --faint:#8794aa;
+      --card:#ffffff; --card2:#f5f8fd; --card3:#eaeff8;
+      --line:rgba(10,23,48,.085); --line2:rgba(10,23,48,.16);
+      --blue:#1e4ed0; --blue2:#3b82f6; --blueSoft:#e8efff; --blueRing:rgba(30,78,208,.24);
+      --gold:#9a5a00; --goldSoft:#fff3dc; --goldRing:rgba(196,124,10,.28);
+      --ok:#0a8a60; --okSoft:#e4f7ef;
+      --warn:#b45309; --warnSoft:#fdf1df;
+      --bad:#c62a4c; --badSoft:#fde8ee;
+      --violet:#6435e0; --violetSoft:#f0eaff;
+
+      --page:
+        radial-gradient(120% 46% at 8% -6%, rgba(240,178,74,.18), transparent 60%),
+        radial-gradient(120% 50% at 96% -10%, rgba(59,130,246,.18), transparent 62%),
+        linear-gradient(180deg,#eef3fb 0%,#f2f6fc 42%,#f6f8fc 100%);
+      --nav:rgba(255,255,255,.88);
+      --glass:linear-gradient(180deg,rgba(7,13,24,.74),rgba(7,13,24,.60));
+      --glass-line:rgba(255,255,255,.17);
+      --sh-s:0 1px 2px rgba(10,23,48,.05), 0 8px 20px -16px rgba(10,23,48,.5);
+      --sh-m:0 2px 4px rgba(10,23,48,.04), 0 16px 36px -24px rgba(10,23,48,.55);
+      --sh-l:0 2px 6px rgba(10,23,48,.06), 0 34px 60px -34px rgba(10,23,48,.5);
+      --inset: inset 0 1px 0 rgba(255,255,255,.7);
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --ink:#eaf1ff; --ink2:#c3d1e6; --mut:#8fa0ba; --faint:#6f7f97;
+        --card:#101e33; --card2:#0b1727; --card3:#17253c;
+        --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.15);
+        --blue:#7fb0ff; --blue2:#9cc4ff; --blueSoft:rgba(96,150,255,.15); --blueRing:rgba(127,176,255,.3);
+        --gold:#f2bd62; --goldSoft:rgba(242,189,98,.14); --goldRing:rgba(242,189,98,.3);
+        --ok:#4ade9e; --okSoft:rgba(74,222,158,.13);
+        --warn:#f0b64c; --warnSoft:rgba(240,182,76,.13);
+        --bad:#ff809d; --badSoft:rgba(255,128,157,.13);
+        --violet:#b79bff; --violetSoft:rgba(183,155,255,.13);
+        --page:
+          radial-gradient(120% 44% at 10% -8%, rgba(240,178,74,.13), transparent 62%),
+          radial-gradient(120% 50% at 94% -10%, rgba(59,130,246,.16), transparent 64%),
+          linear-gradient(180deg,#070e1b 0%,#0a1322 45%,#0b1626 100%);
+        --nav:rgba(9,17,31,.88);
+        --sh-s:0 1px 2px rgba(0,0,0,.4);
+        --sh-m:0 18px 36px -26px rgba(0,0,0,.85);
+        --sh-l:0 34px 64px -34px rgba(0,0,0,.9);
+        --inset: inset 0 1px 0 rgba(255,255,255,.05);
+      }
+    }
+
+    *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body{ margin:0; }
+    html{ background:#f2f6fc; }
+    @media (prefers-color-scheme: dark){ html{ background:#0a1322; } }
+    body{
+      font-family:var(--font); color:var(--ink);
+      background:var(--page); background-repeat:no-repeat; background-size:100% 100%;
+      min-height:100vh; padding-bottom:calc(96px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    }
+    button{ font-family:inherit; color:inherit; }
+    input,textarea,select{ font-family:inherit; }
+    :focus-visible{ outline:2px solid var(--blue2); outline-offset:2px; border-radius:8px; }
+    .app{ max-width:560px; margin:0 auto; }
+    .num{ font-family:var(--num); font-variant-numeric:tabular-nums; letter-spacing:.3px; }
+    .hide{ display:none !important; }
+
+    /* ============ 커맨드 바 ============ */
+    .cmdbar{
+      position:sticky; top:0; z-index:36;
+      display:flex; align-items:center; gap:8px;
+      padding:calc(7px + env(safe-area-inset-top)) 14px 7px;
+      background:var(--nav);
+      backdrop-filter:blur(18px) saturate(1.35); -webkit-backdrop-filter:blur(18px) saturate(1.35);
+      border-bottom:1px solid var(--line);
+    }
+    .cb-id{ min-width:0; flex:1; display:flex; align-items:baseline; gap:7px; }
+    .cb-title{ font-size:13px; font-weight:800; letter-spacing:-.35px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cb-sync{ display:inline-flex; align-items:center; gap:4px; font-size:9.5px; font-weight:700; color:var(--faint); white-space:nowrap; }
+    .cb-sync i{ width:5px; height:5px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(10,138,96,.14); }
+    .cb-sync.off i{ background:var(--bad); box-shadow:0 0 0 3px rgba(198,42,76,.14); }
+    .lock-pill{
+      flex:none; appearance:none; cursor:pointer; border-radius:999px;
+      display:inline-flex; align-items:center; gap:4px;
+      padding:4px 9px 4px 7px; font-size:10px; font-weight:800; letter-spacing:-.1px;
+      color:var(--ok); background:var(--okSoft);
+      border:1px solid rgba(10,138,96,.22);
+      white-space:nowrap;
+    }
+    @media (prefers-color-scheme: dark){ .lock-pill{ border-color:rgba(74,222,158,.28); } }
+    .lock-pill:active{ transform:scale(.97); }
+    .lock-pill b{ font-weight:800; }
+    .icon-btn{
+      flex:none; appearance:none; cursor:pointer; width:30px; height:30px;
+      display:grid; place-items:center; border-radius:10px;
+      background:var(--card2); border:1px solid var(--line); color:var(--ink2);
+      font-size:14px; line-height:1;
+    }
+    .icon-btn:active{ background:var(--card3); transform:scale(.96); }
+
+    /* ============ 히어로 ============ */
+    .hero{ padding:16px 16px 0; }
+    .eyebrow{
+      display:flex; align-items:center; gap:7px;
+      font-size:9px; font-weight:800; letter-spacing:1.7px; text-transform:uppercase;
+      color:var(--gold);
+    }
+    .eyebrow::before{ content:""; width:16px; height:2px; border-radius:2px; background:linear-gradient(90deg,var(--gold),transparent); }
+    h1{
+      font-family:var(--display); font-weight:400;
+      font-size:27px; line-height:1.14; letter-spacing:-.9px; margin:6px 0 0;
+      display:flex; align-items:center; gap:8px;
+    }
+    .ver{
+      font-family:var(--num); font-size:10.5px; font-weight:700; letter-spacing:.5px;
+      color:#fff; background:linear-gradient(180deg,#2b5bd4,#1b3ea8);
+      padding:2px 8px 1px; border-radius:999px; transform:translateY(2px);
+      box-shadow:0 6px 14px -9px rgba(27,62,168,.9);
+    }
+    .lede{ font-size:11.5px; line-height:1.5; color:var(--mut); margin:7px 0 0; letter-spacing:-.15px; }
+
+    /* 지금 실행 — 첫 화면에서 답해야 하는 한 줄 */
+    .now-strip{
+      margin-top:12px; width:100%; appearance:none; cursor:pointer; text-align:left;
+      display:flex; align-items:center; gap:9px;
+      padding:11px 12px; border-radius:15px; border:1px solid rgba(120,170,255,.24);
+      background:linear-gradient(120deg,#0b1a33 0%,#0e2344 52%,#0b2036 100%);
+      box-shadow:0 16px 30px -22px rgba(10,30,70,.9), inset 0 1px 0 rgba(255,255,255,.08);
+      color:#eaf1ff; position:relative; overflow:hidden;
+    }
+    .now-strip::after{
+      content:""; position:absolute; inset:-40% -10% auto auto; width:160px; height:160px;
+      background:radial-gradient(circle,rgba(240,178,74,.22),transparent 65%); pointer-events:none;
+    }
+    .ns-label{
+      flex:none; display:inline-flex; align-items:center; gap:5px;
+      font-size:9px; font-weight:800; letter-spacing:.6px; color:#f7c86a;
+    }
+    .ns-main{
+      flex:1; min-width:0; font-size:12px; font-weight:800; letter-spacing:-.25px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .ns-main small{ font-weight:600; color:#9db4d6; font-size:10px; margin-left:4px; }
+    .ns-meta{ flex:none; display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:800; color:#cfe0ff; }
+    .live-dot{ width:6px; height:6px; border-radius:50%; background:#4ade9e; box-shadow:0 0 0 3px rgba(74,222,158,.18); animation:beat 1.9s ease-in-out infinite; }
+    @keyframes beat{ 0%,100%{ box-shadow:0 0 0 3px rgba(74,222,158,.16); } 50%{ box-shadow:0 0 0 6px rgba(74,222,158,0); } }
+
+    .kpis{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:9px; }
+    .kpi{
+      appearance:none; cursor:pointer; text-align:left;
+      background:var(--card); border:1px solid var(--line); border-radius:14px;
+      padding:9px 10px 8px; box-shadow:var(--sh-s), var(--inset);
+      position:relative; overflow:hidden; transition:transform .14s ease;
+    }
+    .kpi:active{ transform:scale(.976); }
+    .kpi-l{ display:block; font-size:8.5px; font-weight:800; letter-spacing:.5px; color:var(--faint); text-transform:uppercase; }
+    .kpi-n{ font-family:var(--num); font-size:23px; font-weight:700; line-height:1.05; margin-top:3px; display:block; font-variant-numeric:tabular-nums; }
+    .kpi-n small{ font-size:11px; color:var(--mut); font-weight:600; margin-left:1px; }
+    .kpi.alert .kpi-n{ color:var(--bad); }
+    .kpi.alert::after{
+      content:""; position:absolute; inset:auto -24px -34px auto; width:70px; height:70px; border-radius:50%;
+      background:radial-gradient(circle,rgba(198,42,76,.16),transparent 70%);
+    }
+    .metaline{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:9px; font-size:10px; color:var(--faint); font-weight:700; }
+    .metaline .dot{ opacity:.5; }
+
+    body:not([data-tab="home"]) .hero{ display:none; }
+    main{ padding:12px 13px 0; }
+
+    /* ============ 건물 ============ */
+    .building-card{
+      background:var(--card); border:1px solid var(--line); border-radius:22px;
+      padding:6px 6px 0; box-shadow:var(--sh-l), var(--inset);
+    }
+    .building-frame{ position:relative; border-radius:17px; overflow:hidden; background:#08101e; isolation:isolate; }
+    .building-frame > img{ display:block; width:100%; height:auto; user-select:none; pointer-events:none; }
+    .building-frame::after{
+      content:""; position:absolute; inset:0; pointer-events:none; border-radius:17px;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -34px 50px -40px rgba(0,0,0,.6);
+    }
+    .room{
+      position:absolute; appearance:none; background:none; border:0; padding:0;
+      cursor:pointer; border-radius:10px; transition:background .16s ease;
+    }
+    .room:active{ background:rgba(255,255,255,.09); }
+    /* 한 줄 슬림 글래스 바 — 3D 캐릭터를 가리지 않는다 */
+    .namecard{
+      position:absolute; left:5px; right:5px; bottom:-9px; height:20px;
+      display:flex; align-items:center; gap:4px;
+      padding:0 5px 0 2px; border-radius:7px;
+      background:linear-gradient(180deg,rgba(7,13,24,.66),rgba(7,13,24,.5));
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:0 6px 14px -9px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.09);
+      backdrop-filter:blur(7px) saturate(1.25); -webkit-backdrop-filter:blur(7px) saturate(1.25);
+      text-align:left; overflow:hidden;
+    }
+    .nc-name{
+      font-size:9.5px; font-weight:800; letter-spacing:-.3px; color:#fff;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      text-shadow:0 1px 3px rgba(0,0,0,.55); min-width:0;
+    }
+    .nc-f{
+      flex:none; margin-left:auto; font-family:var(--num); font-size:7px; font-weight:700; letter-spacing:.5px;
+      color:rgba(255,255,255,.72); background:rgba(255,255,255,.13); padding:1px 3px 0; border-radius:4px;
+    }
+    .nc-badge{
+      flex:none; min-width:14px; height:14px; padding:0 3px; border-radius:999px;
+      display:grid; place-items:center; font-family:var(--num); font-size:9px; font-weight:700;
+      background:linear-gradient(180deg,#ffd07a,#f0a11a); color:#3a2200;
+      box-shadow:0 2px 6px -2px rgba(240,161,26,.9);
+    }
+    .room.big .namecard{ left:13%; right:13%; bottom:-9px; height:20px; padding:0 8px 0 2px; border-radius:999px; }
+    .room.big .nc-name{ font-size:11px; }
+    .room.big .nc-f{ font-size:7px; }
+    .sdot{ flex:none; width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 2px rgba(10,138,96,.22); }
+    .sdot.warn{ background:#f5c04a; box-shadow:0 0 0 2px rgba(245,192,74,.22); }
+    .sdot.bad{ background:#ff7d97; box-shadow:0 0 0 2px rgba(255,125,151,.24); }
+    .sdot.pulse{ animation:dotPulse 2.4s ease-in-out infinite; }
+    @keyframes dotPulse{ 0%,100%{ box-shadow:0 0 0 2px rgba(10,138,96,.22); } 50%{ box-shadow:0 0 0 5px rgba(10,138,96,0); } }
+
+    .building-foot{ display:flex; align-items:center; gap:10px; padding:9px 8px 10px; }
+    .legend{ display:flex; align-items:center; gap:9px; font-size:9px; font-weight:800; color:var(--mut); letter-spacing:.1px; }
+    .legend span{ display:inline-flex; align-items:center; gap:3px; }
+    .legend i{ width:6px; height:6px; border-radius:50%; display:inline-block; }
+    .legend .g-ok{ background:#16a34a; } .legend .g-warn{ background:#eab308; } .legend .g-bad{ background:#ef4444; }
+    .hint{ margin-left:auto; font-size:9.5px; font-weight:800; color:var(--blue); white-space:nowrap; }
+
+    /* ============ 상황별 반응 캐릭터 (뮤즈 세트) ============ */
+    .av{ display:block; overflow:visible; flex:none; }
+    .av .prop{ transform-box:view-box; }
+    .av-active .p-pencil{ transform-origin:35px 35px; animation:pencilWig 1.5s ease-in-out infinite; }
+    @keyframes pencilWig{ 0%,100%{ transform:rotate(-10deg) } 50%{ transform:rotate(12deg) } }
+    .av-idle .p-dot1{ animation:dotBlink 1.8s ease-in-out infinite; }
+    .av-idle .p-dot2{ animation:dotBlink 1.8s ease-in-out .25s infinite; }
+    .av-idle .p-dot3{ animation:dotBlink 1.8s ease-in-out .5s infinite; }
+    @keyframes dotBlink{ 0%,100%{ opacity:.25 } 45%{ opacity:1 } }
+    .av-attention .p-bang{ transform-origin:35px 35px; animation:bangPop 1.9s ease-in-out infinite; }
+    @keyframes bangPop{ 0%,100%{ transform:translateY(0) } 45%{ transform:translateY(-1.6px) } }
+    .av-blocked .p-drop{ animation:dropBob 2.2s ease-in-out infinite; }
+    @keyframes dropBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(1.4px) } }
+    .av-done .p-check{ animation:checkPop 3.2s ease-in-out infinite; transform-origin:35px 35px; }
+    @keyframes checkPop{ 0%,88%,100%{ transform:scale(1) } 92%{ transform:scale(1.18) } }
+    .av-rest .p-moon{ opacity:.9; }
+    .scope{
+      font-size:7.5px; font-weight:800; letter-spacing:.2px; padding:1px 4px; border-radius:4px;
+      border:1px solid transparent; white-space:nowrap;
+    }
+    .scope.local{ background:var(--blueSoft); color:var(--blue); border-color:var(--blueRing); }
+    .scope.ext{ background:var(--goldSoft); color:var(--gold); border-color:var(--goldRing); }
+    .who-inline{ display:inline-flex; align-items:center; gap:3px; vertical-align:-3px; }
+
+    /* ============ 섹션 / 패널 ============ */
+    .sec{ margin-top:20px; }
+    .sec-head{ display:flex; align-items:baseline; gap:8px; padding:0 3px 8px; }
+    .sec-title{ font-size:14px; font-weight:800; letter-spacing:-.35px; }
+    .sec-sub{ margin-left:auto; font-size:10px; font-weight:700; color:var(--faint); white-space:nowrap; }
+    .panel{ background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--sh-s), var(--inset); overflow:hidden; }
+
+    /* ============ 3D 캐릭터 아바타 (허브 그림 크롭) ============ */
+    .pav{ display:inline-grid; place-items:center; flex:none; border-radius:50%; position:relative; width:var(--s,24px); height:var(--s,24px); }
+    .pav img{ width:100%; height:100%; border-radius:50%; display:block; object-fit:cover; }
+    .pav::after{
+      content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+      box-shadow:inset 0 0 0 2px var(--ring,rgba(255,255,255,.36)), inset 0 -3px 8px -4px rgba(0,0,0,.5);
+    }
+    .pav.st-active{ --ring:rgba(74,222,158,.85); }
+    .pav.st-idle{ --ring:rgba(245,192,74,.8); }
+    .pav.st-done{ --ring:rgba(10,138,96,.85); }
+    .pav.st-blocked, .pav.st-attention{ --ring:rgba(255,125,151,.9); }
+    .pav.st-offline{ --ring:rgba(148,163,184,.65); filter:grayscale(.5) brightness(.9); }
+    .pav.st-rest{ --ring:rgba(167,139,250,.8); }
+
+    /* ============ 허브 스트립 (층별 에이전트 통합) ============ */
+    .hub{ display:grid; grid-template-columns:repeat(3,1fr); gap:5px; padding:0 5px 7px; }
+    .hub-chip{
+      appearance:none; cursor:pointer; min-width:0;
+      display:flex; align-items:center; gap:5px; padding:5px 6px;
+      border-radius:11px; border:1px solid var(--line); background:var(--card2);
+      text-align:left;
+    }
+    .hub-chip:active{ background:var(--card3); transform:scale(.985); }
+    .hub-main{ min-width:0; flex:1; }
+    .hub-n{ display:flex; align-items:center; gap:3px; font-size:9.5px; font-weight:800; letter-spacing:-.25px; color:var(--ink); white-space:nowrap; overflow:hidden; }
+    .hub-n b{ font-family:var(--num); font-size:8px; font-weight:700; color:var(--faint); background:var(--card3); border-radius:3px; padding:0 3px; }
+    .hub-s{ display:block; font-size:8px; font-weight:700; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+    .hub-s.alert{ color:var(--bad); }
+    .hub-dot{ flex:none; width:5px; height:5px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 2px rgba(10,138,96,.16); }
+    .hub-dot.warn{ background:#f5c04a; box-shadow:0 0 0 2px rgba(245,192,74,.18); }
+    .hub-dot.bad{ background:#ff7d97; box-shadow:0 0 0 2px rgba(255,125,151,.2); }
+
+    /* ============ 채널 현황 (상세) ============ */
+    .chx{ appearance:none; width:100%; border:0; background:none; cursor:pointer; text-align:left; display:block; padding:11px 12px 10px; }
+    .chx + .chx{ border-top:1px solid var(--line); }
+    .chx:active{ background:var(--card3); }
+    .chx-top{ display:flex; align-items:center; gap:8px; }
+    .chx-ic{ flex:none; width:29px; height:29px; border-radius:9px; display:grid; place-items:center; font-size:15px; background:var(--goldSoft); border:1px solid var(--goldRing); }
+    .chx-id{ min-width:0; flex:1; }
+    .chx-name{ font-size:12.5px; font-weight:900; letter-spacing:-.35px; }
+    .chx-sub{ display:block; font-size:9px; font-weight:700; color:var(--faint); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chx-state{ flex:none; font-size:8.5px; font-weight:800; padding:2.5px 7px; border-radius:999px; white-space:nowrap; }
+    .chx-state.ok{ background:var(--okSoft); color:var(--ok); }
+    .chx-state.warn{ background:var(--warnSoft); color:var(--warn); }
+    .chx-state.blue{ background:var(--blueSoft); color:var(--blue); }
+    .chx-rows{ margin:7px 0 0; display:grid; gap:3px; }
+    .chx-row{ display:flex; align-items:baseline; gap:6px; font-size:10px; }
+    .chx-k{ flex:none; width:52px; font-size:8.5px; font-weight:800; color:var(--faint); letter-spacing:.2px; }
+    .chx-v{ font-weight:800; color:var(--ink2); letter-spacing:-.2px; }
+    .chx-n{ margin-left:auto; flex:none; font-size:8px; font-weight:700; color:var(--faint); opacity:.9; }
+    .chx-next{ margin-top:7px; display:flex; align-items:center; gap:4px; font-size:8.8px; font-weight:800; color:var(--gold); background:var(--goldSoft); border-radius:7px; padding:4px 7px; }
+
+    /* ============ 폰 AI 연결 센터 ============ */
+    .cgroup{ font-size:8.5px; font-weight:800; letter-spacing:.5px; color:var(--faint); text-transform:uppercase; padding:9px 12px 5px; background:var(--card2); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:5px; }
+    .cgroup .n{ margin-left:auto; font-family:var(--num); font-size:9px; letter-spacing:.4px; color:var(--mut); text-transform:none; }
+    .conn-row{ display:flex; align-items:center; gap:8px; padding:8px 12px; }
+    .conn-row + .conn-row{ border-top:1px solid var(--line); }
+    .conn-ic{ flex:none; width:26px; height:26px; border-radius:8px; display:grid; place-items:center; font-size:13px; background:var(--card2); border:1px solid var(--line); }
+    .conn-main{ min-width:0; flex:1; }
+    .conn-name{ display:flex; align-items:center; gap:5px; font-size:11.5px; font-weight:800; letter-spacing:-.2px; }
+    .conn-det{ font-size:9px; font-weight:700; color:var(--faint); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .conn-ms{ flex:none; font-family:var(--num); font-size:12.5px; font-weight:700; letter-spacing:.3px; }
+    .conn-ms.ok{ color:var(--ok); }
+    .conn-ms.bad{ color:var(--bad); }
+    .conn-ms small{ font-size:8.5px; font-weight:700; color:var(--faint); margin-left:1px; }
+    .ping-btn{
+      flex:none; appearance:none; cursor:pointer; white-space:nowrap;
+      font-size:9.5px; font-weight:800; padding:6px 11px; border-radius:8px;
+      border:1px solid var(--blueRing); background:var(--blueSoft); color:var(--blue);
+    }
+    .ping-btn:active{ transform:scale(.96); }
+    .ph-row{ display:flex; align-items:center; gap:8px; padding:8px 12px; }
+    .ph-row + .ph-row{ border-top:1px solid var(--line); }
+    .ph-mark{
+      flex:none; width:27px; height:27px; border-radius:8px; display:grid; place-items:center;
+      font-family:var(--num); font-size:13px; font-weight:700; color:#fff;
+      background:var(--hue,#334155); box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+    }
+    .ph-main{ min-width:0; flex:1; }
+    .ph-name{ font-size:11.5px; font-weight:800; letter-spacing:-.2px; }
+    .ph-hint{ font-size:9px; font-weight:600; color:var(--faint); margin-top:1px; }
+    .launch-btn{
+      flex:none; display:inline-flex; align-items:center; gap:3px; text-decoration:none; white-space:nowrap;
+      font-size:9.5px; font-weight:800; padding:6px 9px; border-radius:9px;
+      background:linear-gradient(180deg,#3b82f6,#1b3ea8); color:#fff;
+      box-shadow:0 8px 16px -12px rgba(27,62,168,.95);
+    }
+    .launch-btn:active{ transform:scale(.96); }
+    .concept-note{ padding:7px 12px 8px; font-size:8.5px; line-height:1.5; font-weight:700; color:var(--mut); background:var(--card2); border-top:1px solid var(--line); }
+    .concept-note b{ color:var(--ink2); }
+    .sync-note{ font-size:9px; font-weight:700; color:var(--mut); padding:0 3px 2px; font-variant-numeric:tabular-nums; opacity:.9; }
+
+    /* 연결이 끊겼을 때 — 마지막 동기화 시각과 잠금 안내 */
+    .sync-note.off{
+      display:block; color:var(--warn); font-weight:800; background:var(--warnSoft);
+      border:1px dashed rgba(180,83,9,.42); border-radius:10px; padding:8px 10px; margin-bottom:4px;
+      line-height:1.5; font-size:9.5px;
+    }
+    .sync-note.off b{ color:var(--warn); }
+    .sync-note.off span{ display:block; margin-top:2px; font-weight:700; color:var(--warn); opacity:.85; font-size:9px; }
+    /* 잠긴 쓰기 버튼은 한눈에 잠김으로 보이게 */
+    .btn-row .btn:disabled, .btn:disabled[data-write]{
+      background:var(--card3) !important; color:var(--faint) !important;
+      border:1px dashed var(--line2); box-shadow:none !important; opacity:1;
+    }
+    .btn-row .btn:disabled::before{ content:"🔒"; font-size:9.5px; margin-right:3px; }
+
+    /* ============ 테스트 안건 (실제 대기 숫자에 넣지 않는다) ============ */
+    .test-arc{ border-style:dashed; border-color:rgba(100,53,224,.34); }
+    .test-arc .arc-head{ background:var(--violetSoft); }
+    .test-arc .arc-t{ color:var(--violet); }
+    .test-arc .arc-c{ background:rgba(100,53,224,.14); color:var(--violet); }
+    .tag.test{ background:var(--violetSoft); color:var(--violet); border-color:rgba(100,53,224,.24); }
+    .test-foot{ padding:8px 12px 10px; font-size:8.5px; line-height:1.55; font-weight:700; color:var(--violet); background:var(--card2); border-top:1px solid var(--line); }
+
+    /* ============ 협업지도 ============ */
+    .map-panel{
+      position:relative; overflow:hidden; border-radius:20px; padding:10px 8px 6px;
+      border:1px solid rgba(120,170,255,.18);
+      background:
+        radial-gradient(120% 78% at 10% -4%, rgba(59,130,246,.24), transparent 56%),
+        radial-gradient(90% 66% at 100% 100%, rgba(52,211,153,.15), transparent 60%),
+        linear-gradient(168deg,#081324 0%,#0b1a2e 52%,#091426 100%);
+      box-shadow:var(--sh-m);
+    }
+    .map-panel svg{ display:block; width:100%; height:auto; touch-action:manipulation; }
+    .map-top{ display:flex; align-items:center; gap:6px; padding:1px 6px 4px; }
+    .map-top .mt{ font-size:9px; font-weight:800; letter-spacing:.6px; color:rgba(226,238,255,.66); text-transform:uppercase; }
+    .map-top .live-pill{
+      margin-left:auto; display:inline-flex; align-items:center; gap:4px;
+      font-size:9px; font-weight:800; color:#8ef0c0;
+      background:rgba(74,222,158,.12); border:1px solid rgba(74,222,158,.22);
+      padding:2px 7px; border-radius:999px;
+    }
+    .map-legend{ display:flex; flex-wrap:wrap; gap:4px 10px; padding:5px 8px 7px; font-size:8.5px; font-weight:700; color:rgba(226,238,255,.6); }
+    .map-legend span{ display:inline-flex; align-items:center; gap:4px; }
+    .map-legend i{ width:11px; height:0; border-top:2px dashed; border-radius:2px; }
+
+    /* 3D 아바타 모션 — 살아 숨 쉬는 부유 + 작업중 링 펌스 + 흐르는 연결선 */
+    .nfloat{ transform-box:fill-box; transform-origin:50% 82%; animation:nfloat 6.6s ease-in-out infinite; }
+    @keyframes nfloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2.4px); } }
+    .nbreath{ transform-box:fill-box; transform-origin:50% 88%; animation:nbreath 4.8s ease-in-out infinite; }
+    @keyframes nbreath{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.04); } }
+    .nhalo{ transform-box:fill-box; transform-origin:center; animation:nhalo 2.9s ease-in-out infinite; }
+    @keyframes nhalo{ 0%,100%{ opacity:.5; transform:scale(1); } 55%{ opacity:.04; transform:scale(1.26); } }
+    .flow-line.act{ stroke-dasharray:4 7; animation:dashflow 1.6s linear infinite; }
+    @keyframes dashflow{ to{ stroke-dashoffset:-22; } }
+    .fc-av{ flex:none; }
+
+    .readout{ margin:2px 4px 4px; border-radius:14px; overflow:hidden; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08); }
+    .ro-row{
+      appearance:none; width:100%; border:0; background:none; cursor:pointer; text-align:left;
+      display:flex; align-items:center; gap:7px; padding:7px 9px; color:#e7efff;
+    }
+    .ro-row + .ro-row{ border-top:1px solid rgba(255,255,255,.07); }
+    .ro-row:active{ background:rgba(255,255,255,.06); }
+    .ro-em{ flex:none; font-size:12px; }
+    .ro-title{ flex:1; min-width:0; font-size:10.5px; font-weight:800; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ro-seg{ flex:none; display:flex; align-items:center; gap:3px; }
+    .ro-seg i{ width:12px; height:3px; border-radius:2px; background:rgba(255,255,255,.16); }
+    .ro-seg i.done{ background:#4ade9e; }
+    .ro-seg i.active{ background:#7fb0ff; animation:segPulse 1.6s ease-in-out infinite; }
+    .ro-seg i.waiting{ background:rgba(255,141,166,.75); }
+    @keyframes segPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+    .ro-state{ flex:none; font-size:9px; font-weight:800; color:#9fb6d8; min-width:22px; text-align:right; }
+    .ro-state.act{ color:#8ef0c0; }
+    .ro-state.wait{ color:#ffb3c4; }
+
+    /* ============ 흐름 카드 ============ */
+    .flow-card{
+      appearance:none; width:100%; text-align:left; cursor:pointer; display:block;
+      background:var(--card); border:1px solid var(--line); border-radius:16px;
+      padding:11px 12px 10px; margin-top:8px; box-shadow:var(--sh-s), var(--inset);
+      transition:transform .14s ease;
+    }
+    .flow-card:active{ transform:scale(.992); background:var(--card2); }
+    .flow-card:focus-visible{ outline:2px solid var(--blue2); outline-offset:2px; }
+    .fc-top{ display:flex; align-items:center; gap:7px; }
+    .fc-em{ flex:none; font-size:13px; }
+    .fc-title{ flex:1; min-width:0; font-size:12.5px; font-weight:800; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pill{
+      flex:none; display:inline-flex; align-items:center; gap:3px;
+      font-size:9px; font-weight:800; padding:2.5px 7px; border-radius:999px; white-space:nowrap;
+      background:var(--card3); color:var(--mut);
+    }
+    .pill.ok{ background:var(--okSoft); color:var(--ok); }
+    .pill.blue{ background:var(--blueSoft); color:var(--blue); }
+    .pill.warn{ background:var(--warnSoft); color:var(--warn); }
+    .pill.bad{ background:var(--badSoft); color:var(--bad); }
+    .pill.violet{ background:var(--violetSoft); color:var(--violet); }
+
+    .rail{ position:relative; display:block; margin:12px 2px 0; }
+    .rail-track{ position:absolute; left:5px; right:5px; top:5px; height:3px; border-radius:2px; background:var(--line2); opacity:.55; }
+    .rail-fill{
+      position:absolute; left:5px; top:5px; height:3px; border-radius:2px;
+      background:linear-gradient(90deg,var(--ok),#5ee0a8 60%,var(--blue2));
+      transition:width .6s cubic-bezier(.2,.8,.3,1);
+      box-shadow:0 0 10px -2px rgba(59,130,246,.5);
+    }
+    .rail-steps{ position:relative; display:grid; }
+    .step{ display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; }
+    .rdot{
+      width:13px; height:13px; border-radius:50%; display:grid; place-items:center;
+      background:var(--card); border:2px solid var(--line2); color:transparent;
+      font-size:7px; font-weight:900; line-height:1;
+    }
+    .step.done .rdot{ background:var(--ok); border-color:var(--ok); color:#fff; }
+    .step.active .rdot{
+      background:var(--blue2); border-color:var(--blue2); color:#fff;
+      box-shadow:0 0 0 0 rgba(59,130,246,.5); animation:stepPulse 1.8s ease-out infinite;
+    }
+    @keyframes stepPulse{
+      0%{ box-shadow:0 0 0 0 rgba(59,130,246,.45); }
+      70%{ box-shadow:0 0 0 6px rgba(59,130,246,0); }
+      100%{ box-shadow:0 0 0 0 rgba(59,130,246,0); }
+    }
+    .step.waiting .rdot{ background:var(--card); border-color:var(--bad); box-shadow:0 0 0 3px var(--badSoft); }
+    .step.waiting .rdot::after{ content:""; width:4px; height:4px; border-radius:50%; background:var(--bad); }
+    .slabel{
+      font-size:8.5px; font-weight:700; color:var(--faint); line-height:1.2; text-align:center;
+      word-break:keep-all; max-width:100%; padding:0 1px; min-height:20px;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    }
+    .step.done .slabel{ color:var(--ink2); }
+    .step.active .slabel{ color:var(--blue); font-weight:800; }
+    .fc-foot{ display:flex; align-items:center; gap:6px; margin-top:8px; padding-top:7px; border-top:1px dashed var(--line); }
+    .fc-now{ flex:1; min-width:0; font-size:9.5px; font-weight:700; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .fc-now b{ color:var(--ink2); font-weight:800; }
+    .fc-count{ flex:none; font-family:var(--num); font-size:10.5px; font-weight:700; color:var(--faint); font-variant-numeric:tabular-nums; }
+    .fc-count b{ color:var(--ink); font-size:12px; }
+    .fc-time{ flex:none; font-size:8px; font-weight:700; color:var(--faint); font-variant-numeric:tabular-nums; opacity:.9; }
+    .fc-links{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+    .proj-chip{
+      display:inline-flex; align-items:center; gap:4px; text-decoration:none;
+      font-size:9px; font-weight:800; padding:4px 8px; border-radius:8px;
+      color:var(--ink2); background:var(--card2); border:1px solid var(--line2); white-space:nowrap;
+    }
+    .proj-chip.mini{ color:var(--blue); background:var(--blueSoft); border-color:var(--blueRing); }
+    .proj-chip:active{ transform:scale(.97); }
+    .proj-chip.soon{ color:var(--faint); background:transparent; border-style:dashed; }
+
+    /* ============ 컨펌 ============ */
+    .stat-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:2px 0 2px; }
+    .stat{
+      background:var(--card); border:1px solid var(--line); border-radius:12px;
+      padding:7px 8px; box-shadow:var(--sh-s), var(--inset);
+    }
+    .stat b{ display:block; font-family:var(--num); font-size:17px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+    .stat span{ font-size:8.5px; font-weight:800; color:var(--faint); letter-spacing:.3px; }
+    .stat.pend b{ color:var(--bad); } .stat.ok b{ color:var(--ok); }
+    .stat.hold b{ color:var(--warn); } .stat.rev b{ color:var(--violet); }
+
+    .cf-card{
+      background:var(--card); border:1px solid var(--line); border-radius:16px;
+      padding:11px 12px 11px; margin-top:9px; box-shadow:var(--sh-s), var(--inset);
+      position:relative; overflow:hidden;
+    }
+    .cf-card::before{ content:""; position:absolute; left:0; top:10px; bottom:10px; width:3px; border-radius:0 3px 3px 0; background:transparent; }
+    .cf-card.pending::before{ background:linear-gradient(180deg,var(--bad),#ff9db1); }
+    .cf-card.done{ background:var(--card2); }
+    .cf-top{ display:flex; align-items:center; gap:5px; margin-bottom:6px; flex-wrap:wrap; }
+    .tag{
+      font-size:9.5px; font-weight:800; padding:2.5px 7px; border-radius:6px;
+      background:var(--blueSoft); color:var(--blue); border:1px solid var(--blueRing);
+      white-space:nowrap;
+    }
+    .tag.agent{ background:transparent; color:var(--mut); border-color:var(--line); font-weight:700; }
+    .st-pill{ margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:3px; font-size:9.5px; font-weight:800; padding:2.5px 8px; border-radius:999px; background:var(--card3); color:var(--mut); white-space:nowrap; }
+    .st-pill.pending{ background:var(--badSoft); color:var(--bad); }
+    .st-pill.approved{ background:var(--okSoft); color:var(--ok); }
+    .st-pill.held{ background:var(--warnSoft); color:var(--warn); }
+    .st-pill.revision{ background:var(--violetSoft); color:var(--violet); }
+    .st-pill.busy{ background:var(--blueSoft); color:var(--blue); }
+
+    /* 접힌 기록 — 완료 / 보류 (지우지 않고 남긴다) */
+    .arc{ margin-top:10px; border:1px solid var(--line); border-radius:14px; background:var(--card); box-shadow:var(--sh-s), var(--inset); overflow:hidden; }
+    .arc-head{ display:flex; align-items:center; gap:6px; padding:10px 12px; cursor:pointer; list-style:none; }
+    .arc-head::-webkit-details-marker{ display:none; }
+    .arc-ic{ flex:none; font-size:12px; }
+    .arc-t{ font-size:11.5px; font-weight:900; letter-spacing:-.3px; }
+    .arc-c{ flex:none; font-family:var(--num); font-size:11px; font-weight:700; color:var(--ink2); background:var(--card3); border-radius:6px; padding:1px 6px 0; }
+    .arc-hint{ margin-left:auto; font-size:8.5px; font-weight:700; color:var(--faint); white-space:nowrap; }
+    .arc-head .chev{ transition:transform .18s ease; }
+    .arc[open] > .arc-head .chev{ transform:rotate(180deg); }
+    .arc-body{ border-top:1px solid var(--line); }
+    .arc-group{ display:flex; align-items:center; gap:5px; padding:7px 12px 5px; font-size:8.5px; font-weight:800; letter-spacing:.3px; color:var(--faint); background:var(--card2); border-top:1px solid var(--line); }
+    .arc-group b{ font-family:var(--num); font-size:9.5px; color:var(--mut); }
+    .arc-it{ border-top:1px solid var(--line); }
+    .arc-it:first-child{ border-top:0; }
+    .arc-row{ display:flex; align-items:center; gap:6px; padding:8px 12px; cursor:pointer; list-style:none; }
+    .arc-row::-webkit-details-marker{ display:none; }
+    .arc-title{ flex:1; min-width:0; font-size:10.5px; font-weight:700; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .arc-row .st-pill{ flex:none; }
+    .arc-detail{ padding:2px 12px 10px; background:var(--card2); }
+    .arc-when{ margin-top:6px; font-size:8.5px; font-weight:700; color:var(--faint); font-variant-numeric:tabular-nums; }
+    .chev{ flex:none; color:var(--faint); font-size:14px; font-weight:700; }
+    .cf-title{ font-size:13px; font-weight:800; letter-spacing:-.3px; line-height:1.35; }
+    .cf-detail{ font-size:11px; line-height:1.5; color:var(--mut); margin-top:3px; }
+    .link-row{ display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+    .ext-link{
+      display:inline-flex; align-items:center; gap:4px; text-decoration:none;
+      font-size:10px; font-weight:800; padding:5px 8px; border-radius:8px; white-space:nowrap;
+      color:var(--blue); background:var(--blueSoft); border:1px solid var(--blueRing);
+    }
+    .ext-link.green{ color:var(--ok); background:var(--okSoft); border-color:rgba(10,138,96,.24); }
+    .ext-link.plain{ cursor:pointer; color:var(--ink2); background:var(--card2); border-color:var(--line2); }
+    .no-link{ font-size:9.5px; font-weight:700; color:var(--faint); background:var(--card3); padding:5px 8px; border-radius:8px; }
+    .cf-note{ font-size:10px; font-weight:700; color:var(--violet); background:var(--violetSoft); border-radius:8px; padding:6px 9px; margin-top:7px; }
+    .btn-row{ display:flex; gap:6px; margin-top:8px; }
+    .btn{
+      appearance:none; border:0; cursor:pointer; border-radius:11px;
+      padding:10px 8px; font-size:11.5px; font-weight:800; letter-spacing:-.2px;
+      display:inline-flex; align-items:center; justify-content:center; gap:4px;
+      transition:transform .12s ease, filter .12s ease;
+    }
+    .btn:active{ transform:scale(.975); }
+    .btn:disabled{ opacity:.55; cursor:default; }
+    .btn-ok{ flex:1.25; background:linear-gradient(180deg,#12b981,#068a60); color:#fff; box-shadow:0 8px 16px -10px rgba(6,138,96,.95); }
+    .btn-hold{ flex:1; background:var(--warnSoft); color:var(--warn); border:1px solid rgba(180,83,9,.2); }
+    .btn-rev{ flex:1; background:var(--violetSoft); color:var(--violet); border:1px solid rgba(100,53,224,.2); }
+    .btn-primary{ width:100%; background:linear-gradient(180deg,#3b82f6,#1b3ea8); color:#fff; box-shadow:0 10px 20px -12px rgba(27,62,168,.95); }
+    .btn-ghost{ background:var(--card3); color:var(--ink2); border:1px solid var(--line); }
+
+    input[type="text"], input:not([type]), textarea, select{
+      width:100%; border:1px solid var(--line2); border-radius:11px; padding:9px 11px;
+      font-size:12px; color:var(--ink); background:var(--card2); outline:none;
+      transition:border-color .14s ease, box-shadow .14s ease;
+    }
+    input:focus, textarea:focus, select:focus{ border-color:var(--blue2); box-shadow:0 0 0 3px var(--blueSoft); }
+    input::placeholder, textarea::placeholder{ color:var(--faint); }
+    textarea{ resize:vertical; line-height:1.5; }
+    .field-gap{ display:flex; flex-direction:column; gap:7px; }
+    .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+
+    /* ============ 라운지 ============ */
+    .chip-row{ display:flex; gap:6px; overflow-x:auto; padding:1px 1px 9px; min-width:0; scrollbar-width:none;
+      mask-image:linear-gradient(90deg,#000 90%,transparent 100%); -webkit-mask-image:linear-gradient(90deg,#000 90%,transparent 100%); }
+    .chip-row::-webkit-scrollbar{ display:none; }
+    .chip{
+      appearance:none; flex:none; cursor:pointer; white-space:nowrap;
+      border:1px solid var(--line2); background:var(--card); color:var(--ink2);
+      border-radius:999px; padding:6px 10px; font-size:10.5px; font-weight:800;
+    }
+    .chip.on{ background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 8px 16px -12px rgba(30,78,208,.95); }
+    .confirm-send{ margin-top:8px; border-radius:13px; padding:10px 11px; background:var(--warnSoft); border:1px dashed rgba(180,83,9,.4); font-size:11px; color:var(--warn); }
+    .confirm-send .cs-title{ font-weight:800; margin-bottom:5px; }
+    .confirm-send .cs-body{
+      color:var(--ink2); font-weight:600; white-space:pre-wrap; line-height:1.5;
+      background:var(--card); border:1px solid var(--line); border-radius:9px; padding:8px 10px; margin-bottom:7px;
+    }
+
+    .msg{ display:flex; gap:8px; padding:10px 12px; }
+    .msg + .msg{ border-top:1px solid var(--line); }
+    .msg-av{ flex:none; width:27px; height:27px; border-radius:9px; display:grid; place-items:center; font-size:13px; background:var(--card2); border:1px solid var(--line); }
+    .msg-av.owner{ background:var(--goldSoft); border-color:var(--goldRing); }
+    .msg-main{ min-width:0; flex:1; }
+    .msg-who{ display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; }
+    .msg-who time{ margin-left:auto; font-size:8.5px; font-weight:700; color:var(--faint); font-variant-numeric:tabular-nums; }
+    .msg-txt{ font-size:11px; line-height:1.55; color:var(--ink2); margin-top:2px; white-space:pre-wrap; word-break:break-word; }
+    .empty{ padding:16px 13px; font-size:11px; font-weight:600; color:var(--faint); text-align:center; }
+
+    /* ============ 내비 ============ */
+    .nav{
+      position:fixed; left:0; right:0; bottom:0; z-index:40; padding:0 8px calc(6px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,rgba(255,255,255,0),var(--nav) 36%,var(--nav) 100%);
+      backdrop-filter:blur(18px) saturate(1.35); -webkit-backdrop-filter:blur(18px) saturate(1.35);
+      border-top:1px solid var(--line);
+    }
+    .nav-inner{ max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:2px; padding-top:5px; }
+    .nav-btn{
+      appearance:none; border:0; background:none; cursor:pointer; position:relative;
+      display:flex; flex-direction:column; align-items:center; gap:2px;
+      padding:5px 2px 4px; border-radius:12px; color:var(--faint);
+      font-size:9px; font-weight:800; letter-spacing:.1px; transition:color .14s ease, background .14s ease;
+    }
+    .nav-btn svg{ width:19px; height:19px; stroke-width:1.9; }
+    .nav-btn.on{ color:var(--blue); background:var(--blueSoft); }
+    .nav-badge{
+      position:absolute; top:0; left:50%; margin-left:4px; min-width:14px; height:14px; padding:0 4px;
+      border-radius:999px; background:var(--bad); color:#fff; font-size:8.5px; font-weight:800;
+      display:grid; place-items:center; line-height:1; box-shadow:0 2px 6px -2px rgba(198,42,76,.8);
+    }
+
+    /* ============ 시트 ============ */
+    .sheet-bg{
+      position:fixed; inset:0; z-index:60; display:none; align-items:flex-end; justify-content:center;
+      background:rgba(6,12,24,.52); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    }
+    .sheet-bg.open{ display:flex; animation:fadein .18s ease; }
+    @keyframes fadein{ from{ opacity:0; } to{ opacity:1; } }
+    .sheet{
+      width:100%; max-width:560px; max-height:88vh; overflow-y:auto;
+      background:var(--card); border-radius:24px 24px 0 0;
+      padding:8px 15px calc(24px + env(safe-area-inset-bottom));
+      box-shadow:0 -20px 50px -20px rgba(0,0,0,.55);
+      animation:sheetup .24s cubic-bezier(.2,.8,.3,1);
+    }
+    @keyframes sheetup{ from{ transform:translateY(18px); opacity:.6; } to{ transform:none; opacity:1; } }
+    .sheet-bar{ width:38px; height:4px; border-radius:999px; background:var(--line2); margin:2px auto 10px; }
+    .sh-banner{ position:relative; height:80px; border-radius:15px; overflow:hidden; background:#08101e; margin-bottom:13px; border:1px solid var(--line); }
+    .sh-banner img{ position:absolute; display:block; max-width:none; }
+    .sh-banner::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(6,12,24,.04) 0%,rgba(6,12,24,.7) 100%); }
+    .sh-badge{
+      position:absolute; left:8px; bottom:7px; z-index:2; display:inline-flex; align-items:center; gap:4px;
+      font-size:8.5px; font-weight:800; letter-spacing:.4px; color:#fff;
+      background:rgba(7,13,24,.62); border:1px solid rgba(255,255,255,.2);
+      padding:2px 7px; border-radius:999px;
+    }
+    .sh-head{ display:flex; align-items:center; gap:11px; }
+    .sh-emoji{ flex:none; width:50px; height:50px; border-radius:15px; display:grid; place-items:center; font-size:26px; background:var(--card2); border:1px solid var(--line); box-shadow:var(--inset); }
+    .sh-name{ font-size:18px; font-weight:900; letter-spacing:-.6px; line-height:1.2; }
+    .sh-role{ font-size:10.5px; font-weight:700; color:var(--mut); margin-top:2px; }
+    .sh-links{ display:flex; flex-wrap:wrap; gap:6px; margin-top:11px; }
+    .sh-links .ext-link, .sh-links button{ font-size:10.5px; padding:7px 9px; border-radius:9px; }
+    .sh-sum{ margin-top:11px; font-size:11px; line-height:1.55; color:var(--ink2); background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:9px 11px; }
+    .sh-sum b{ color:var(--ink); font-weight:800; }
+    .sh-sum .tools{ color:var(--mut); font-weight:600; margin-top:3px; font-size:10.5px; }
+    .sh-sec{ margin-top:15px; }
+    .sh-sec-t{ display:flex; align-items:center; gap:5px; font-size:12px; font-weight:800; letter-spacing:-.3px; margin-bottom:7px; }
+    .sh-sec-t span{ font-size:9.5px; font-weight:700; color:var(--faint); margin-left:auto; }
+    .sh-msg{ font-size:11px; line-height:1.5; color:var(--ink2); background:var(--card2); border:1px solid var(--line); border-radius:11px; padding:8px 10px; margin-bottom:5px; white-space:pre-wrap; }
+    .sh-msg .t{ display:block; font-size:8.5px; color:var(--faint); font-weight:700; margin-bottom:2px; }
+    .sh-msg.linkish{ display:block; width:100%; text-align:left; cursor:pointer; border:1px solid var(--line); position:relative; padding-right:22px; }
+    .sh-msg.linkish:active{ background:var(--card3); }
+    .sh-msg .go{ position:absolute; right:9px; top:50%; transform:translateY(-50%); color:var(--faint); font-size:14px; font-weight:800; }
+    .partner-row{ display:flex; flex-wrap:wrap; gap:6px; }
+    .partner{ appearance:none; cursor:pointer; border:1px solid var(--line2); background:var(--card); border-radius:999px; padding:6px 10px; font-size:10.5px; font-weight:800; color:var(--ink2); }
+    .partner.on{ border-color:var(--blue); color:var(--blue); background:var(--blueSoft); }
+    .quick-row{ display:flex; gap:6px; }
+    .quick-row input{ flex:1; }
+    .quick-row .btn{ flex:none; padding:9px 13px; }
+
+    /* 보안 안내 시트 */
+    .pp-hero{
+      display:flex; align-items:center; gap:11px; padding:12px; border-radius:15px;
+      background:linear-gradient(120deg,#0b1a33,#0e2344); color:#eaf1ff; border:1px solid rgba(120,170,255,.22);
+    }
+    .pp-hero .ico{
+      flex:none; width:42px; height:42px; border-radius:13px; display:grid; place-items:center; font-size:20px;
+      background:rgba(74,222,158,.14); border:1px solid rgba(74,222,158,.3);
+    }
+    .pp-hero b{ display:block; font-size:13.5px; letter-spacing:-.3px; }
+    .pp-hero span{ display:block; font-size:10px; color:#9db4d6; margin-top:3px; font-weight:600; }
+    .pp-item{ display:flex; gap:9px; padding:10px 2px; border-bottom:1px solid var(--line); }
+    .pp-item:last-of-type{ border-bottom:0; }
+    .pp-item .pi{ flex:none; width:24px; height:24px; border-radius:8px; display:grid; place-items:center; font-size:12px; background:var(--card2); border:1px solid var(--line); }
+    .pp-item b{ display:block; font-size:11.5px; font-weight:800; letter-spacing:-.2px; }
+    .pp-item p{ margin:2px 0 0; font-size:10.5px; line-height:1.5; color:var(--mut); font-weight:600; }
+    .pp-foot{ margin-top:10px; font-size:9.5px; line-height:1.5; color:var(--faint); font-weight:700; background:var(--card2); border:1px solid var(--line); border-radius:11px; padding:9px 10px; }
+    .proj-block{ border:1px solid var(--line); background:var(--card2); border-radius:11px; padding:8px 10px; margin-bottom:6px; }
+    .pr-top{ appearance:none; border:0; background:none; width:100%; text-align:left; cursor:pointer; padding:0; }
+    .pr-t{ display:block; font-size:11.5px; font-weight:800; color:var(--ink); letter-spacing:-.2px; }
+    .pr-s{ display:block; font-size:9px; font-weight:700; color:var(--faint); margin-top:2px; }
+    .pr-links{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+
+    /* 인앱 웹뷰 시트 — 앱을 나가지 않고 먼저 보여 준다 */
+    .web-sheet{ max-height:92vh; display:flex; flex-direction:column; gap:9px; }
+    .web-head{ display:flex; align-items:center; gap:9px; }
+    .wh-main{ min-width:0; flex:1; }
+    .wh-main b{ display:block; font-size:12.5px; font-weight:800; letter-spacing:-.25px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .wh-main span{ font-size:9.5px; font-weight:700; color:var(--faint); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #web-host{ display:flex; align-items:center; gap:4px; min-width:0; }
+    #web-host .scope{ flex:none; }
+    #web-host .wh-t{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .web-ext{
+      flex:none; text-decoration:none; white-space:nowrap;
+      font-size:10px; font-weight:800; padding:8px 10px; border-radius:9px;
+      color:#fff; background:linear-gradient(180deg,#3b82f6,#1b3ea8);
+      box-shadow:0 8px 16px -10px rgba(27,62,168,.95);
+    }
+    .web-frame-wrap{
+      position:relative; flex:1; min-height:300px; border-radius:14px; overflow:hidden;
+      border:1px solid var(--line); background:var(--card2);
+    }
+    .web-frame-wrap iframe{ width:100%; height:100%; min-height:300px; border:0; display:block; background:#fff; }
+    .web-shade{
+      display:flex; align-items:center; gap:7px;
+      padding:8px 10px; border-radius:10px; border:1px solid var(--blueRing);
+      background:var(--blueSoft); color:var(--blue); font-size:9.5px; font-weight:800; line-height:1.35;
+    }
+    .web-shade.warn{ border-color:rgba(180,83,9,.3); background:var(--warnSoft); color:var(--warn); }
+    .web-shade.hide{ display:none; }
+    .web-shade p{ margin:0; }
+    .web-noframe{
+      flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+      padding:24px 16px; border-radius:14px; border:1px dashed var(--line2); background:var(--card2); text-align:center;
+    }
+    .web-noframe .ic{ font-size:26px; }
+    .web-noframe b{ font-size:12.5px; letter-spacing:-.2px; }
+    .web-noframe p{ margin:0; font-size:10.5px; line-height:1.55; color:var(--mut); font-weight:600; max-width:24em; }
+    .web-noframe .btn{ margin-top:2px; }
+    .web-note{ font-size:9px; line-height:1.5; font-weight:700; color:var(--faint); }
+    .web-actions{ display:flex; gap:6px; }
+    .web-actions .btn{ flex:1; padding:10px 8px; font-size:11px; }
+    .proj-chip.soon, .ext-link.soon{ cursor:default; opacity:.85; }
+    .toast{
+      position:fixed; left:50%; bottom:calc(98px + env(safe-area-inset-bottom));
+      transform:translate(-50%,10px); z-index:90; opacity:0; pointer-events:none;
+      background:rgba(7,13,24,.95); color:#fff; font-size:11.5px; font-weight:700;
+      padding:9px 15px; border-radius:999px; max-width:86vw; text-align:center;
+      box-shadow:0 16px 30px -16px rgba(0,0,0,.85); transition:opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+    .skeleton{ background:linear-gradient(90deg,var(--card3) 25%,var(--card2) 37%,var(--card3) 63%); background-size:400% 100%; animation:shimmer 1.4s ease infinite; border-radius:8px; color:transparent !important; }
+    @keyframes shimmer{ 0%{ background-position:100% 0; } 100%{ background-position:0 0; } }
+
+    @media (max-width:355px){
+      h1{ font-size:24px; }
+      .iv-k{ width:56px; font-size:8px; }
+      .nc-name{ font-size:9px; }
+      .nc-f{ display:none; }
+      .kpi-n{ font-size:20px; }
+      .slabel{ font-size:8px; }
+      .hub{ grid-template-columns:repeat(2,1fr); }
+      .hub-n{ font-size:9px; }
+      .hub-s{ font-size:7.5px; }
+    }
+    /* 모션 최소화 설정을 존중한다 */
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+      .live-dot,.sdot.pulse,.step.active .sdot,.ro-seg i.active{ box-shadow:none !important; }
+    }
+
+    /* ============================================================
+       웹 배포판 — PIN 잠금 화면 · 홈 화면 설치 버튼
+       ============================================================ */
+    .lock{ position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center;
+      padding:22px; overflow:hidden; transition:opacity .26s ease; }
+    .lock::before{ content:""; position:absolute; inset:-6%; background:url(building-v3.jpg) center 24%/cover no-repeat;
+      transform:scale(1.02); filter:blur(4px) saturate(1.05) brightness(.8); }
+    .lock::after{ content:""; position:absolute; inset:0;
+      background:radial-gradient(78% 42% at 50% 6%, rgba(242,189,98,.20), transparent 72%),
+                 linear-gradient(180deg, rgba(6,11,20,.30) 0%, rgba(6,11,20,.72) 46%, rgba(6,11,20,.95) 100%); }
+    .lock.gone{ opacity:0; pointer-events:none; }
+    .lock-card{ position:relative; z-index:2; width:min(358px,100%); padding:22px 20px 18px; border-radius:26px;
+      background:linear-gradient(180deg, rgba(17,29,47,.88), rgba(9,16,28,.94));
+      border:1px solid rgba(255,255,255,.13); color:#eaf1ff; text-align:center;
+      box-shadow:0 34px 80px -34px #000, inset 0 1px 0 rgba(255,255,255,.14);
+      -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+    .lock-mark{ width:54px; height:54px; margin:0 auto 10px; border-radius:17px; display:grid; place-items:center; font-size:26px;
+      background:linear-gradient(160deg,#f9dda0,#c98d22);
+      box-shadow:0 12px 26px -12px rgba(242,189,98,.95), inset 0 1px 0 rgba(255,255,255,.65); }
+    .lock-card h2{ margin:0; font-family:var(--display); font-size:20px; letter-spacing:.3px; color:#fff; }
+    .lock-sub{ margin:5px 0 15px; font-size:11px; font-weight:700; color:#93a6c2; }
+    .lock-dots{ display:flex; justify-content:center; gap:9px; margin:0 0 7px; }
+    .lock-dots i{ width:11px; height:11px; border-radius:50%; background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.22); transition:transform .14s ease, background .14s ease, box-shadow .14s ease; }
+    .lock-dots i.on{ background:#f2bd62; border-color:#f9dda0; box-shadow:0 0 12px rgba(242,189,98,.8); transform:scale(1.08); }
+    .lock-msg{ min-height:15px; margin:2px 0 11px; font-size:10.5px; font-weight:800; color:#ff9db1; }
+    .lock-msg.ok{ color:#7ee2b0; }
+    .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .keypad button{ height:52px; border-radius:15px; border:1px solid rgba(255,255,255,.13);
+      background:rgba(255,255,255,.055); color:#fff; font-family:var(--num); font-size:23px; font-weight:600;
+      letter-spacing:1px; cursor:pointer; transition:transform .07s ease, background .15s ease; }
+    .keypad button:active{ transform:scale(.955); background:rgba(242,189,98,.26); }
+    .keypad button.fn{ font-family:var(--font); font-size:12px; font-weight:800; color:#a9b9d1; }
+    .lock-foot{ position:absolute; z-index:2; left:0; right:0; bottom:calc(14px + env(safe-area-inset-bottom));
+      text-align:center; font-size:9.5px; font-weight:700; color:#6d7f99; padding:0 24px; }
+    .lock.shake .lock-card{ animation:lockShake .4s ease; }
+    @keyframes lockShake{ 0%,100%{ transform:translateX(0) } 18%{ transform:translateX(-8px) } 38%{ transform:translateX(7px) } 58%{ transform:translateX(-5px) } 78%{ transform:translateX(3px) } }
+    body:not(.unlocked){ overflow:hidden; }
+    body:not(.unlocked) .app{ filter:blur(10px) brightness(.5); pointer-events:none; -webkit-user-select:none; user-select:none; }
+    .cb-sync.readonly i{ background:#f2bd62; box-shadow:0 0 0 3px rgba(242,189,98,.16); }
+
+    .install-btn{ display:flex; align-items:center; gap:10px; width:100%; margin:12px 0 3px; padding:10px 12px;
+      border-radius:16px; cursor:pointer; font-family:var(--font); text-align:left; color:var(--ink);
+      border:1px solid var(--goldRing); background:linear-gradient(135deg, rgba(242,189,98,.22), rgba(242,189,98,.07));
+      box-shadow:var(--inset), 0 10px 22px -18px rgba(196,124,10,.9); }
+    .install-btn:active{ transform:scale(.99); }
+    .install-btn .ib-ic{ width:34px; height:34px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:17px;
+      background:linear-gradient(160deg,#f9dda0,#c98d22); box-shadow:0 8px 18px -10px rgba(201,141,34,.95); }
+    .install-btn .ib-tx{ display:flex; flex-direction:column; line-height:1.3; min-width:0; }
+    .install-btn .ib-tx b{ font-size:12.5px; font-weight:800; letter-spacing:-.2px; }
+    .install-btn .ib-tx small{ font-size:9.5px; font-weight:700; color:var(--mut); }
+  </style>
+</head>
+<body data-tab="home">
+  <!-- ===== PIN 잠금 화면 (데이터는 이 잠금이 풀린 뒤에만 화면으로 간다) ===== -->
+  <div id="lock" class="lock" role="dialog" aria-modal="true" aria-label="PIN 잠금">
+    <div class="lock-card">
+      <div class="lock-mark" aria-hidden="true">🏢</div>
+      <h2>에이전트 협업 빌딩</h2>
+      <p class="lock-sub">6자리 PIN을 입력하면 열립니다</p>
+      <div class="lock-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="lock-msg" id="lock-msg" role="status" aria-live="polite"> </div>
+      <div class="keypad" id="keypad">
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+        <button type="button" data-k="clr" class="fn">지우기</button>
+        <button type="button" data-k="0">0</button>
+        <button type="button" data-k="del" class="fn" aria-label="한 자리 지우기">⌫</button>
+      </div>
+    </div>
+    <div class="lock-foot">PIN은 암호를 푸는 열쇠로만 쓰이며 어디에도 저장·전송되지 않습니다</div>
+  </div>
+
+  <div class="app">
+    <!-- ===== 커맨드 바 ===== -->
+    <div class="cmdbar">
+      <span class="cb-title" id="cb-title">에이전트 협업 빌딩</span>
+      <span class="cb-sync" id="cb-sync"><i></i><span id="cb-sync-t">동기화 중</span></span>
+      <button class="lock-pill" onclick="openPrivacySheet()" aria-label="프라이빗 보안 안내 열기">
+        <span aria-hidden="true">🔒</span><b>프라이빗 보호중</b>
+      </button>
+      <button class="icon-btn" onclick="lockNow()" aria-label="다시 잠금" title="다시 잠금">🔒</button>
+      <button class="icon-btn" onclick="refreshAll(true)" aria-label="새로고침">↻</button>
+    </div>
+
+    <!-- ===== 히어로 ===== -->
+    <header class="hero">
+      <div class="eyebrow">Agent Collaboration Building</div>
+      <h1>에이전트 협업 빌딩 <span class="ver">v6</span></h1>
+      <p class="lede">여섯 AI가 한 건물에서 일합니다. 방을 누르면 담당이 열리고, 지도에서 흐름이 흐릅니다.</p>
+
+      <button class="install-btn" id="install-btn" type="button" onclick="installApp()">
+        <span class="ib-ic" aria-hidden="true">📲</span>
+        <span class="ib-tx"><b>홈 화면에 앱 바로 설치</b><small>크롬에서 누르면 설치 창이 뜹니다</small></span>
+      </button>
+
+      <button class="now-strip" id="now-strip" onclick="goNow()">
+        <span class="ns-label"><i class="live-dot"></i>지금 실행</span>
+        <span class="ns-main" id="ns-main">상태를 불러오는 중…</span>
+        <span class="ns-meta" id="ns-meta">›</span>
+      </button>
+
+      <div class="kpis">
+        <button class="kpi" onclick="switchTab('home')">
+          <span class="kpi-l">입주 AI</span>
+          <span class="kpi-n" id="kpi-agents">6</span>
+        </button>
+        <button class="kpi" onclick="switchTab('map')">
+          <span class="kpi-l">연결됨</span>
+          <span class="kpi-n" id="kpi-online">–</span>
+        </button>
+        <button class="kpi" id="kpi-pending-card" onclick="switchTab('confirm')">
+          <span class="kpi-l">컨펌 대기</span>
+          <span class="kpi-n" id="kpi-pending">–</span>
+        </button>
+      </div>
+
+      <div class="metaline">
+        <span id="discover-pill">🔌 인식 중</span>
+        <span class="dot">·</span>
+        <span id="live-pill">💬 셋톡 확인 중</span>
+        <span class="dot">·</span>
+        <span id="sync-ago">업데이트 –</span>
+        <span class="dot">·</span>
+        <span>PIN 잠금</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= 빌딩 ================= -->
+      <section id="tab-home">
+        <div class="building-card">
+          <div class="building-frame">
+            <img src="building-v3.jpg" alt="에이전트 협업 빌딩 야경 단면" />
+            <div id="rooms-layer"></div>
+          </div>
+          <div class="building-foot">
+            <span class="legend">
+              <span><i class="g-ok"></i>작업중</span>
+              <span><i class="g-warn"></i>대기</span>
+              <span><i class="g-bad"></i>확인필요</span>
+            </span>
+            <span class="hint">방을 눌러 열기 ›</span>
+          </div>
+          <!-- 층별 에이전트 → 허브 안으로 통합 (6명 한 줄) -->
+          <div class="hub" id="hub-strip"></div>
+        </div>
+
+        <!-- 폰 AI 연결 센터 -->
+        <div class="sec" id="phone-sec">
+          <div class="sec-head">
+            <span class="sec-title">📱 내 폰 AI 연결 센터</span>
+            <span class="sec-sub" id="phone-count">–</span>
+          </div>
+          <div class="panel">
+            <div class="cgroup">방 연결 확인 · 지금 왕복 <span class="n" id="conn-time">–</span></div>
+            <div id="conn-list"><div class="empty">테스트 중…</div></div>
+            <div class="cgroup">셋톡 기반 AI · 마지막 발언 <span class="n">5명</span></div>
+            <div id="agent-conn-list"><div class="empty">불러오는 중…</div></div>
+            <div class="concept-note">방 연결 확인 = 셋톡 방까지 지금 왕복이 되는지 · 응답 확인 = 그 AI가 실제로 답했는지</div>
+            <div class="cgroup">폰 앱 실행 <span class="n" style="margin-left:auto"><button class="ping-btn" onclick="runHealth(true)">전체 다시 테스트</button></span></div>
+            <div id="phone-list"><div class="empty">불러오는 중…</div></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <span class="sec-title">채널 현황</span>
+            <span class="sec-sub">누르면 바로 이동</span>
+          </div>
+          <div class="panel" id="channels-list"><div class="empty">불러오는 중…</div></div>
+        </div>
+      </section>
+
+      <!-- ================= 협업지도 ================= -->
+      <section id="tab-map" class="hide">
+        <div class="sec" style="margin-top:6px">
+          <div class="sec-head">
+            <span class="sec-title">협업 흐름도</span>
+            <span class="sec-sub">노드를 누르면 열립니다</span>
+          </div>
+
+          <div class="map-panel">
+            <div class="map-top">
+              <span class="mt">실행 중인 흐름만 표시</span>
+              <span class="live-pill"><i class="live-dot" style="width:5px;height:5px"></i><span id="map-live">연결 확인 중</span></span>
+            </div>
+            <div id="map-svg"></div>
+            <div class="readout" id="map-readout"></div>
+            <div class="map-legend">
+              <span><i style="border-color:#fbbf24"></i>지시 흐름</span>
+              <span><i style="border-color:#60a5fa"></i>보고·검수</span>
+              <span><i style="border-color:#34d399"></i>산출물 전달</span>
+              <span><i style="border-color:#f472b6"></i>컨펌 요청</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <span class="sec-title">진행 중인 작업 흐름</span>
+            <span class="sec-sub" id="flow-sync">단계·진행률</span>
+          </div>
+          <div id="flows-list"><div class="empty">불러오는 중…</div></div>
+        </div>
+      </section>
+
+      <!-- ================= 컨펌 ================= -->
+      <section id="tab-confirm" class="hide">
+        <div class="sec" style="margin-top:6px">
+          <div class="sec-head">
+            <span class="sec-title">대기 안건</span>
+            <span class="sec-sub" id="confirm-count">0건</span>
+          </div>
+          <div class="sync-note" id="confirm-sync">동기화 –</div>
+          <div class="stat-row" id="stat-row">
+            <div class="stat pend"><b id="st-pend">–</b><span>대기</span></div>
+            <div class="stat ok"><b id="st-ok">–</b><span>승인</span></div>
+            <div class="stat hold"><b id="st-hold">–</b><span>보류</span></div>
+            <div class="stat rev"><b id="st-rev">–</b><span>수정</span></div>
+          </div>
+          <div id="confirm-list"><div class="empty">불러오는 중…</div></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head"><span class="sec-title">새 안건 추가</span></div>
+          <div class="panel" style="padding:12px">
+            <div class="field-gap">
+              <input id="new-title" type="text" placeholder="안건 제목 (예: 이번 주 썸네일 교체)" />
+              <div class="grid-2">
+                <input id="new-tag" type="text" placeholder="분류" value="안건" />
+                <select id="new-agent">
+                  <option value="페퍼">🌶️ 페퍼</option>
+                  <option value="뮤즈">🐱 뮤즈</option>
+                  <option value="듀엣">🎧 듀엣</option>
+                  <option value="제미나이">🌟 제미나이</option>
+                  <option value="닷츠">🌱 닷츠</option>
+                  <option value="그록">⚡ 그록</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" data-write onclick="addItem()">안건 등록 · 셋톡 공유</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 라운지 ================= -->
+      <section id="tab-lounge" class="hide">
+        <div class="sec" style="margin-top:6px">
+          <div class="sec-head">
+            <span class="sec-title">에이전트에게 지시</span>
+            <span class="sec-sub">2단계 확인 후 전송</span>
+          </div>
+          <div class="panel" style="padding:12px">
+            <div class="chip-row" id="target-chips"></div>
+            <textarea id="send-text" rows="3" placeholder="지시할 내용을 입력하세요…"></textarea>
+            <button class="btn btn-primary" style="margin-top:7px" onclick="prepareSend()">전송 내용 확인하기</button>
+            <div id="send-preview" class="confirm-send hide">
+              <div class="cs-title">⚠️ 아래 내용으로 셋톡 방에 전송할까요?</div>
+              <div class="cs-body" id="send-preview-txt"></div>
+              <div class="btn-row" style="margin-top:0">
+                <button class="btn btn-ghost" style="flex:0 0 82px;white-space:nowrap" onclick="cancelSend()">취소</button>
+                <button class="btn btn-primary" style="flex:1" data-write onclick="confirmSend()">확인 전송</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <span class="sec-title">셋톡 대화</span>
+            <span class="sec-sub" id="live-meta">최근 14건</span>
+          </div>
+          <div class="panel" id="live-list"><div class="empty">불러오는 중…</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn on" id="nav-home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
+        빌딩
+      </button>
+      <button class="nav-btn" id="nav-map" onclick="switchTab('map')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M8.4 7.2 15.5 8.4M7.2 8.3l3.6 7.4M16.4 10.3 13.4 15.8"/></svg>
+        협업지도
+      </button>
+      <button class="nav-btn" id="nav-confirm" onclick="switchTab('confirm')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m15.5 17.5 2.2 2.2 4-4.6"/></svg>
+        컨펌
+        <span id="nav-badge" class="nav-badge hide">0</span>
+      </button>
+      <button class="nav-btn" id="nav-lounge" onclick="switchTab('lounge')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.42L5 20.5l1.2-2.9C4.8 16.4 4 14.5 4 12.5 4 8.9 7.6 6 12 6s8 2.9 8 6.5Z"/></svg>
+        라운지
+      </button>
+    </div>
+  </nav>
+
+  <div id="sheet-bg" class="sheet-bg" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet"><div class="sheet-bar"></div><div id="sheet-body"></div></div>
+  </div>
+
+  <div id="web-bg" class="sheet-bg" onclick="if(event.target===this) closeWeb()">
+    <div class="sheet web-sheet">
+      <div class="sheet-bar"></div>
+      <div class="web-head">
+        <div class="wh-main"><b id="web-title">프로젝트</b><span id="web-host">–</span></div>
+        <a id="web-ext" class="web-ext" href="#" target="_blank" rel="noopener">외부에서 열기 ↗</a>
+      </div>
+      <div id="web-shade" class="web-shade"><p>앱 안 미리보기 · 표시되지 않으면 위 <b>외부에서 열기</b>를 누르세요</p></div>
+      <div class="web-frame-wrap" id="web-frame-wrap">
+        <iframe id="web-frame" title="프로젝트 미리보기" referrerpolicy="no-referrer"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+      </div>
+      <div class="web-noframe hide" id="web-noframe">
+        <div class="ic">🔗</div>
+        <b>이 사이트는 앱 안에 표시할 수 없어요</b>
+        <p id="web-noframe-msg">자기 화면을 다른 앱에 넣지 못하게 막아 둔 사이트입니다. 아래 버튼으로 바로 열면 앱을 나가서 열립니다.</p>
+        <a id="web-ext3" class="btn btn-primary" style="text-decoration:none;padding:11px 18px" href="#" target="_blank" rel="noopener">외부에서 열기 ↗</a>
+      </div>
+      <div class="web-note">구글 문서·시트·드라이브, 인스타그램처럼 보안 정책으로 앱 안 표시를 막는 사이트가 있습니다. 열리지 않으면 위 버튼을 쓰시면 됩니다.</div>
+      <div class="web-actions">
+        <button class="btn btn-ghost" onclick="closeWeb()">닫기</button>
+        <a id="web-ext2" class="btn btn-primary" href="#" target="_blank" rel="noopener" style="text-decoration:none">외부 앱으로 열기 ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ============================================================
+       상태
+       ============================================================ */
+    const STATE = {
+      agents: [], channels: [], items: [], flows: [], characters: {},
+      discovered: {}, online: null, phones: [], phoneNote: "",
+      health: null, selfMs: null,
+      live: { messages: [], agent_recent: {} }, activeFlow: null,
+      lastSync: 0, syncKst: "", serverOk: null, lastOkSync: 0
+    };
+    let SEND_TARGET = "전체";
+    let LIVE_OK = false;
+    let LAST_FLOW_ID = "";
+
+    /* ============================================================
+       상황별 반응 캐릭터 — 같은 선 굵기·같은 얼굴, 표정과 소품만 바뀐다
+       상태 6종: active(집중+연필) · idle(차분+...) · done(웃음+✓)
+                 blocked(땀+?) · attention(손+!) · rest(눈감음+달) · offline(상태 확인 불가)
+       ============================================================ */
+    const CH_STYLE = {
+      pepper: { fill:"#E2453C", ink:"#fff",
+        shape:`<path d="M22 7.5C31 10.5 36 17.5 35.5 25.5 35 33.5 29 38.5 22 38.5 15 38.5 9 33.5 8.5 25.5 8 17.5 13 10.5 22 7.5Z"/>` },
+      muse:   { fill:"#4B3F72", ink:"#fff",
+        shape:`<path d="M9.5 17 8 7.5l8 4.4M34.5 17 36 7.5l-8 4.4"/><circle cx="22" cy="25" r="13.5"/>` },
+      gemini: { fill:"#F2A93B", ink:"#3A2600",
+        shape:`<path d="M22 5.5l4.6 9.9 10.9 1.3-8.1 7.4 2.2 10.8L22 29.6 12.4 35l2.2-10.8-8.1-7.4 10.9-1.3Z"/>` },
+      duet:   { fill:"#2AA7A0", ink:"#fff",
+        shape:`<path d="M8 23a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><circle cx="22" cy="25" r="12.5"/><rect x="4.5" y="21" width="6.5" height="10" rx="3"/><rect x="33" y="21" width="6.5" height="10" rx="3"/>` },
+      grok:   { fill:"#F5C542", ink:"#3A2600",
+        shape:`<path d="M25 4.5 11.5 24.5h8L16 39.5 32.5 18h-8Z"/>` },
+      dots:   { fill:"#62B24A", ink:"#fff",
+        shape:`<circle cx="22" cy="25" r="13"/><path d="M22 12c0-4 2.5-6.5 5-7-0.5 4-2.5 6.5-5 7Z"/><path d="M22 12c0-4-2.5-6.5-5-7 .5 4 2.5 6.5 5 7Z"/>` },
+      lounge: { fill:"#2E7DD1", ink:"#fff",
+        shape:`<path d="M9 14.5C9 10.9 12.9 8 17.8 8h8.4C31.1 8 35 10.9 35 14.5v6.7C35 24.8 31.1 27.7 26.2 27.7H21l-7.2 5.6.8-5.8C10.6 26.6 9 24.1 9 21.2Z"/>` },
+      owner:  { fill:"#F2B441", ink:"#3A2600",
+        shape:`<path d="M8 20.5 12 9l6 6 4-9 4 9 6-6 4 11.5Z"/><rect x="9.5" y="24" width="25" height="8.5" rx="2.6"/>` }
+    };
+    function faceSVG(state, ink) {
+      const c = ink;
+      const eye = (x) => `<circle cx="${x}" cy="21.5" r="2.1" fill="${c}"/>`;
+      switch (state) {
+        case "active":
+          return `<path d="M14.4 19.2l4.2 1.5M29.6 19.2l-4.2 1.5" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M19.6 27.4h4.8" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+        case "done":
+          return `<path d="M13.6 21c1.2-1.8 4-1.8 5.2 0M25.2 21c1.2-1.8 4-1.8 5.2 0" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M17.6 26.4c1.6 2.6 7.2 2.6 8.8 0" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+        case "blocked":
+          return `${eye(17.4)}${eye(26.6)}<path d="M19.4 28.2c1.6-1.4 3.6-1.4 5.2 0" stroke="${c}" stroke-width="1.9" stroke-linecap="round" fill="none"/>`;
+        case "attention":
+          return `${eye(17.4)}${eye(26.6)}<path d="M13.8 16.4l4 .8M30.2 16.4l-4 .8" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="27" r="2.1" fill="none" stroke="${c}" stroke-width="1.9"/>`;
+        case "rest":
+          return `<path d="M13.8 21.6h6.4M23.8 21.6h6.4" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+        case "offline":
+          return `<path d="M14.6 19.8l5 3.4M19.6 19.8l-5 3.4M24.4 19.8l5 3.4M29.4 19.8l-5 3.4" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>`;
+        default: /* idle */
+          return `${eye(17.4)}${eye(26.6)}<path d="M19.8 27.2h4.4" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/>`;
+      }
+    }
+    function propSVG(state) {
+      if (state === "offline") return "";
+      const ring = { active:"#3B82F6", idle:"#94A3B8", done:"#0A8A60", blocked:"#C2760A", attention:"#C62A4C", rest:"#6435E0" }[state] || "#94A3B8";
+      const base = `<circle class="prop" cx="35" cy="35" r="7.2" fill="#fff" stroke="${ring}" stroke-width="1.6"/>`;
+      if (state === "active")
+        return `<g class="prop p-pencil">${base}<g transform="translate(35 35) rotate(45)"><rect x="-1.9" y="-6.2" width="3.8" height="9" rx="1.2" fill="#3B82F6"/><path d="M-1.9 2.8 0 6 1.9 2.8Z" fill="#1B3EA8"/></g></g>`;
+      if (state === "idle")
+        return `${base}<circle class="prop p-dot1" cx="31.6" cy="35" r="1.15" fill="${ring}"/><circle class="prop p-dot2" cx="35" cy="35" r="1.15" fill="${ring}"/><circle class="prop p-dot3" cx="38.4" cy="35" r="1.15" fill="${ring}"/>`;
+      if (state === "done")
+        return `<g class="prop p-check">${base}<path d="M31.6 35.1l2.4 2.4 4.2-4.4" fill="none" stroke="#0A8A60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      if (state === "blocked")
+        return `${base}<text x="35" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="${ring}">?</text><path class="prop p-drop" d="M27.6 26.4c1.6 1.8 1.6 4-.4 4s-2-2.2-.4-4Z" fill="#8FB8E8"/>`;
+      if (state === "attention")
+        return `<g class="prop p-bang">${base}<text x="35" y="38.4" text-anchor="middle" font-size="10" font-weight="900" fill="${ring}">!</text></g>`;
+      if (state === "rest")
+        return `${base}<path class="prop p-moon" d="M37 32a4.2 4.2 0 1 1-4.2 4.7 3.7 3.7 0 0 0 4.2-4.7Z" fill="${ring}"/>`;
+      return base;
+    }
+    function avatarBody(key, state) {
+      const st = CH_STYLE[key] || CH_STYLE.pepper;
+      const ink = st.ink;
+      return `<g opacity="${state === "offline" ? ".55" : "1"}"><g fill="${st.fill}" stroke="${st.fill}" stroke-width="1.2" stroke-linejoin="round" color="${st.fill}">${st.shape}</g>${faceSVG(state, ink)}</g>${propSVG(state)}`;
+    }
+    function av(key, state, size) {
+      size = size || 20;
+      return `<svg class="av av-${state}" width="${size}" height="${size}" viewBox="0 0 44 44" aria-hidden="true">${avatarBody(key, state)}</svg>`;
+    }
+    const ST_TEXT = { active:"작업중", idle:"대기", done:"완료", blocked:"막힘", attention:"확인 필요", rest:"휴식", offline:"상태 확인 불가" };
+    /* [기기 내] = 피클 앱 안 미니앱 / [외부 연결] = 구글·노션·드라이브 등 클라우드 (닷츠 의견) */
+    const scopeTag = (local) => `<span class="scope ${local ? "local" : "ext"}">${local ? "기기 내" : "외부 연결"}</span>`;
+
+    /* 캐릭터 표기 — 서버가 주는 characters를 최우선으로 쓰고, 없을 때만 기본값 */
+    const FALLBACK_CHARS = { pepper: "🌶️", muse: "🐱", gemini: "🌟", duet: "🎧", grok: "⚡", dots: "🌱", owner: "👑", lounge: "💬" };
+    const CH = () => Object.assign({}, FALLBACK_CHARS, STATE.characters || {});
+    const AGENT_KEYS = ["pepper", "muse", "gemini", "duet", "grok", "dots"];
+
+    const AGENT_ALIAS = [
+      [/페퍼|피클|pepper/i, "pepper"], [/뮤즈|muse/i, "muse"], [/제미나이|gemini/i, "gemini"],
+      [/듀엣|duet/i, "duet"], [/그록|grok/i, "grok"], [/닷츠|dots/i, "dots"],
+      [/방\s*주인|owner/i, "owner"], [/라운지|lounge/i, "lounge"]
+    ];
+    function keyOf(name) {
+      const s = String(name || "");
+      for (const [re, k] of AGENT_ALIAS) if (re.test(s)) return k;
+      return "";
+    }
+    function emojiOf(name) { const k = keyOf(name); return k ? CH()[k] : "•"; }
+    function shortName(name) {
+      const k = keyOf(name);
+      if (!k) return String(name || "");
+      if (k === "owner") return "방 주인";
+      if (k === "lounge") return "라운지";
+      const a = STATE.agents.find(x => x.id === k);
+      return a ? a.name.split(" ")[0] : String(name || "");
+    }
+
+    /* 방 배치: building-v3.jpg(1024×1536) 기준 비율 */
+    const ROOMS = {
+      r4:  { label: "페퍼(피클) 팀장실", agent: "pepper", floor: "4F", big: true, x: 0.020, y: 0.140, w: 0.946, h: 0.2083 },
+      r3l: { label: "뮤즈 리서치실", agent: "muse", floor: "3F", x: 0.020, y: 0.384, w: 0.472, h: 0.1497 },
+      r3r: { label: "제미나이 사무실", agent: "gemini", floor: "3F", x: 0.500, y: 0.384, w: 0.465, h: 0.1497 },
+      r2l: { label: "듀엣 사무실", agent: "duet", floor: "2F", x: 0.020, y: 0.5664, w: 0.472, h: 0.1563 },
+      r2r: { label: "그록 사무실", agent: "grok", floor: "2F", x: 0.500, y: 0.5664, w: 0.465, h: 0.1563 },
+      r1l: { label: "닷츠 검증실", agent: "dots", floor: "1F", x: 0.020, y: 0.7617, w: 0.472, h: 0.1628 },
+      r1r: { label: "협업 라운지", agent: null, floor: "1F", x: 0.500, y: 0.7617, w: 0.465, h: 0.1628 }
+    };
+
+    const PARTNERS = {
+      pepper: ["muse", "gemini", "duet", "grok", "dots"],
+      muse: ["pepper", "duet", "grok"], gemini: ["pepper", "muse"],
+      duet: ["pepper", "muse", "dots"], grok: ["pepper", "muse"], dots: ["pepper", "duet", "grok"]
+    };
+
+    const esc = (s) => String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    /* 3D 아바타 — building-v3.jpg에서 캐릭터 얼굴·상반신을 정교하게 크로프한 원형 이미지.
+       허브(빌딩) 그림과 같은 캐릭터·같은 조명을 쓰므로 지도·흐름 카드도 허브와 같은 퀄리티가 된다. */
+    const AVATAR = {
+      pepper: "avatar-pepper.png", muse: "avatar-muse.png", gemini: "avatar-gemini.png",
+      duet: "avatar-duet.png", grok: "avatar-grok.png", dots: "avatar-dots.png",
+      lounge: "avatar-lounge.png"
+    };
+    function pav(key, state, size) {
+      const src = AVATAR[key];
+      if (!src) return av(key, state, size);
+      return `<span class="pav st-${state || "active"}" style="--s:${size}px"><img src="${src}" alt="" /></span>`;
+    }
+    function relTime(ts) {
+      if (!ts) return "기록 없음";
+      const raw = String(ts);
+      const t = Date.parse(raw.length <= 5 ? `${new Date().toISOString().slice(0, 10)}T${raw}:00+09:00` : raw);
+      if (isNaN(t)) return raw.slice(5, 16).replace("T", " ");
+      const min = Math.max(0, Math.round((Date.now() - t) / 60000));
+      if (min < 1) return "방금";
+      if (min < 60) return `${min}분 전`;
+      if (min < 60 * 24) return `${Math.floor(min / 60)}시간 전`;
+      return `${Math.floor(min / 60 / 24)}일 전`;
+    }
+
+    /* 인앱 웹뷰 — 프로젝트·문서 링크는 앱 안에서 먼저 열고, 안 되면 '외부에서 열기' */
+    let WEB_T = null;
+    function hostOf(url) {
+      try { return new URL(url).host.replace(/^www\./, ""); } catch (e) { return url; }
+    }
+    /* 구글 문서·시트·드라이브, 유튜브, 인스타 게시글은 '넣을 수 있는 주소'가 따로 있다 */
+    function previewUrl(url) {
+      try {
+        const u = new URL(url);
+        const h = u.hostname.replace(/^www\./, "");
+        if (h === "docs.google.com") {
+          const m = u.pathname.match(/^\/(spreadsheets|document|presentation)\/d\/([^/]+)/);
+          if (m) {
+            if (m[1] === "spreadsheets") return `https://docs.google.com/spreadsheets/d/${m[2]}/preview?rm=minimal&widget=true`;
+            if (m[1] === "document") return `https://docs.google.com/document/d/${m[2]}/preview`;
+            if (m[1] === "presentation") return `https://docs.google.com/presentation/d/${m[2]}/embed`;
+          }
+        }
+        if (h === "drive.google.com") {
+          const m = u.pathname.match(/^\/file\/d\/([^/]+)/);
+          if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+        }
+        if (h === "instagram.com") {
+          const m = u.pathname.match(/^\/p\/([^/]+)/);
+          if (m) return `https://www.instagram.com/p/${m[1]}/embed/`;
+        }
+        if (h === "youtu.be") return `https://www.youtube.com/embed/${u.pathname.slice(1)}`;
+        if (h.endsWith("youtube.com")) {
+          const v = u.searchParams.get("v");
+          if (v) return `https://www.youtube.com/embed/${v}`;
+        }
+      } catch (e) { /* 그대로 쓴다 */ }
+      return url;
+    }
+
+    /* 앱 안에 넣을 수 있는 주소만 프레임으로, 나머지는 빈 화면 대신 안내 패널 */
+    function isFramable(url) {
+      try {
+        const u = new URL(url);
+        const h = u.hostname.replace(/^www\./, "");
+        if (h === "docs.google.com") return /^\/(spreadsheets|document|presentation)\/d\/[^/]+/.test(u.pathname);
+        if (h === "drive.google.com") return /^\/file\/d\/[^/]+/.test(u.pathname);
+        if (h === "instagram.com") return /^\/p\/[^/]+\/embed/.test(u.pathname);
+        if (h === "youtube.com") return u.pathname.startsWith("/embed/");
+        if (h === "youtu.be") return true;
+        return false;
+      } catch (e) { return false; }
+    }
+
+    function openWeb(url, title, label) {
+      if (!url) return false;
+      const bg = document.getElementById("web-bg");
+      document.getElementById("web-title").textContent = title || label || "프로젝트";
+      document.getElementById("web-host").innerHTML = scopeTag(false) + `<span class="wh-t">${esc(hostOf(url))}${label ? " · " + esc(label) : ""}</span>`;
+      document.getElementById("web-ext").href = url;
+      document.getElementById("web-ext2").href = url;
+      document.getElementById("web-ext3").href = url;
+      const shade = document.getElementById("web-shade");
+      const wrap = document.getElementById("web-frame-wrap");
+      const noframe = document.getElementById("web-noframe");
+      const frame = document.getElementById("web-frame");
+      clearTimeout(WEB_T);
+      frame.onload = null;
+      frame.src = "about:blank";
+
+      const src = previewUrl(url);
+      const framable = isFramable(src);
+      wrap.classList.toggle("hide", !framable);
+      noframe.classList.toggle("hide", framable);
+      shade.classList.toggle("hide", !framable);
+      shade.classList.remove("warn");
+      shade.querySelector("p").innerHTML = "앱 안 미리보기 · 표시되지 않으면 위 <b>외부에서 열기</b>를 누르세요";
+
+      if (framable) {
+        setTimeout(() => { frame.src = src; }, 40);
+        WEB_T = setTimeout(() => {
+          shade.classList.add("warn");
+          shade.querySelector("p").innerHTML = "이 사이트는 앱 안 표시를 막아 두었습니다 · <b>외부에서 열기</b>로 바로 여세요";
+        }, 3600);
+        frame.onload = () => { if (frame.src && frame.src !== "about:blank") clearTimeout(WEB_T); };
+      }
+      bg.classList.add("open");
+      return true;
+    }
+    function closeWeb() {
+      const bg = document.getElementById("web-bg");
+      bg.classList.remove("open");
+      const frame = document.getElementById("web-frame");
+      if (frame) frame.src = "about:blank";
+      clearTimeout(WEB_T);
+    }
+    /* 미니앱 이동(pickle://)이 앱에서 안 열리면 조용히 죽은 탭이 되지 않게 안내한다 */
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="pickle://"]');
+      if (!a) return;
+      setTimeout(() => {
+        if (!document.hidden) showToast("앱이 열리지 않으면 탭 목록에서 그 미니앱을 눌러 주세요");
+      }, 1500);
+    }, true);
+
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-web]");
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openWeb(a.getAttribute("href"), a.dataset.title || a.textContent.trim(), a.dataset.label || "");
+    }, true);
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function switchTab(name) {
+      const titles = { home: "에이전트 협업 빌딩", map: "🗺️ 협업 지도", confirm: "✅ 검토 · 컨펌", lounge: "💬 라운지" };
+      ["home", "map", "confirm", "lounge"].forEach(k => {
+        document.getElementById("tab-" + k).classList.toggle("hide", k !== name);
+        document.getElementById("nav-" + k).classList.toggle("on", k === name);
+      });
+      document.body.dataset.tab = name;
+      document.getElementById("cb-title").textContent = titles[name] || "에이전트 협업 빌딩";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (name === "map") requestAnimationFrame(drawMap);
+    }
+
+    const modeInfo = (mode) => mode === "paused"
+      ? { dot: "bad", cls: "bad", text: "일시중지" }
+      : mode === "standby"
+        ? { dot: "warn", cls: "warn", text: "대기" }
+        : { dot: "ok", cls: "", text: "작업중" };
+    function agentById(id) { return STATE.agents.find(a => a.id === id); }
+    function lastSeenText(id) {
+      const d = (STATE.discovered.agents || []).find(x => x.id === id);
+      const t = d && d.last_seen ? String(d.last_seen) : "";
+      if (/^\d{4}-\d{2}-\d{2}T/.test(t)) return "마지막 확인 " + t.slice(11, 16);
+      const checked = (STATE.discovered && STATE.discovered.updated_at_kst) || "";
+      return checked ? "마지막 확인 " + checked.slice(0, 5) : "";
+    }
+    function stateLabelShort(id) {
+      const st = stateOf(id);
+      if (st !== "offline") return ST_TEXT[st] || "작업중";
+      const seen = lastSeenText(id).replace("마지막 확인 ", "");
+      return seen ? `확인 불가 · ${seen}` : "확인 불가";
+    }
+    /* 실제 상태에서만 표정이 바뀐다 (닷츠 의견) */
+    function stateOf(id) {
+      const a = agentById(id) || {};
+      const d = (STATE.discovered.agents || []).find(x => x.id === id);
+      if (a.mode === "paused") return "blocked";
+      if (d && d.online === false) return "offline";
+      const fl = STATE.flows || [];
+      const cur = fl.find(f => f.current && f.current.agent === id);
+      if (cur) {
+        if (cur.status === "waiting" || cur.status === "held" || cur.status === "revision") return "attention";
+        if (cur.current.state === "active") return "active";
+        if (cur.status === "done") return "done";
+      }
+      if (fl.length && fl.filter(f => f.owner === id).length && fl.filter(f => f.owner === id).every(f => f.status === "done")) return "done";
+      if (a.mode === "standby") return "idle";
+      return "active";
+    }
+    function stateLabel(id) {
+      const st = stateOf(id);
+      if (st === "offline") {
+        const seen = lastSeenText(id);
+        return seen ? `상태 확인 불가 · ${seen}` : "상태 확인 불가";
+      }
+      return ST_TEXT[st] || "작업중";
+    }
+    function pendingOf(agentId) {
+      const a = agentById(agentId); if (!a) return 0;
+      const nm = a.name.split(" ")[0];
+      return STATE.items.filter(it => it.status === "pending" && !isTestItem(it) && String(it.agent || "").includes(nm)).length;
+    }
+
+    /* 테스트 안건은 실제 승인 대기·실행 배지에 넣지 않는다 (닷츠 #215) */
+    function isTestItem(it) {
+      if (!it) return false;
+      if (it.is_test) return true;
+      return String(it.tag || "").startsWith("테스트") || String(it.title || "").startsWith("[테스트]");
+    }
+    function realPending() {
+      return (STATE.items || []).filter(i => i.status === "pending" && !isTestItem(i)).length;
+    }
+
+    /* ============================================================
+       건물
+       ============================================================ */
+    function renderRooms() {
+      const host = document.getElementById("rooms-layer");
+      host.innerHTML = Object.keys(ROOMS).map(key => {
+        const r = ROOMS[key];
+        const a = r.agent ? agentById(r.agent) : null;
+        const click = r.agent ? `openAgentSheet('${r.agent}')` : "switchTab('lounge')";
+        const st = r.agent ? stateOf(r.agent) : (LIVE_OK ? "active" : "offline");
+        const chKey = r.agent || "lounge";
+        const pend = r.agent ? pendingOf(r.agent) : 0;
+        return `
+          <button class="room ${r.big ? "big" : ""}" style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%"
+                  onclick="${click}" aria-label="${esc(r.label)} · ${stateLabel(r.agent || "lounge")}">
+            <span class="namecard">
+              ${pav(chKey, st, 16)}
+              <span class="nc-name">${esc(r.label)}</span>
+              ${pend ? `<span class="nc-badge">${pend}</span>` : ""}
+              <span class="nc-f">${r.floor}</span>
+            </span>
+          </button>`;
+      }).join("");
+    }
+
+    /* 층별 에이전트 목록을 허브(빌딩) 안으로 통합 — 6명 한 줄 칩 */
+    function renderHubStrip() {
+      const host = document.getElementById("hub-strip");
+      if (!host) return;
+      const order = ["pepper", "muse", "gemini", "duet", "grok", "dots"];
+      host.innerHTML = order.map(id => {
+        const a = agentById(id);
+        if (!a) return "";
+        const st = stateOf(id);
+        const dot = st === "blocked" || st === "offline" ? "bad" : st === "idle" ? "warn" : "";
+        const pend = pendingOf(id);
+        const sub = pend ? `컨펌 ${pend}건` : (ST_TEXT[st] || "작업중");
+        return `<button class="hub-chip" onclick="openAgentSheet('${id}')" aria-label="${esc(a.name)} · ${stateLabel(id)}">
+          ${pav(id, st, 25)}
+          <span class="hub-main">
+            <span class="hub-n">${esc(shortName(a.name))}<b>${a.floor}F</b></span>
+            <span class="hub-s ${pend ? "alert" : ""}">${esc(sub)}</span>
+          </span>
+          <span class="hub-dot ${dot}"></span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderChannels() {
+      const host = document.getElementById("channels-list");
+      if (!STATE.channels.length) { host.innerHTML = `<div class="empty">채널 정보가 없습니다.</div>`; return; }
+      host.innerHTML = STATE.channels.map(ch => `
+        <button class="chx" onclick="openChannelSheet('${ch.id}')">
+          <span class="chx-top">
+            <span class="chx-ic">${ch.emoji}</span>
+            <span class="chx-id">
+              <span class="chx-name">${esc(ch.name)}</span>
+              <span class="chx-sub">${esc(ch.sub || "")}</span>
+            </span>
+            <span class="chx-state ${esc(ch.kind || "blue")}">${esc(ch.state || "")}</span>
+          </span>
+          ${(ch.rows || []).length ? `<span class="chx-rows">${ch.rows.map(r => `
+            <span class="chx-row"><span class="chx-k">${esc(r.k)}</span><span class="chx-v">${esc(r.v)}</span><span class="chx-n">${esc(r.note || "")}</span></span>`).join("")}</span>` : ""}
+          ${ch.next ? `<span class="chx-next">📅 ${esc(ch.next)}</span>` : ""}
+        </button>`).join("");
+    }
+
+    /* ============================================================
+       폰 AI 연결 센터 (v6)
+       — 가짜 체크 토글은 뺐다. 셋톡·드라이브에는 지금 실제로 요청해
+         응답 시간을 재고, 폰 앱은 주소만 넘기는 런처로 둔다.
+       ============================================================ */
+    const CONN_IC = { pickle: "⚡", settalk: "💬", bridge: "🖥️" };
+
+    function renderConn() {
+      const host = document.getElementById("conn-list");
+      if (!host) return;
+      const h = STATE.health;
+      if (!h || !(h.checks || []).length) { host.innerHTML = `<div class="empty">연결 테스트 중…</div>`; return; }
+      host.innerHTML = h.checks.map(c => {
+        const ms = c.id === "pickle" ? STATE.selfMs : c.ms;
+        const shown = ms == null ? "–" : (ms < 1000 ? String(ms) : (ms / 1000).toFixed(1));
+        return `<div class="conn-row">
+          <span class="conn-ic">${CONN_IC[c.id] || "🔗"}</span>
+          <span class="conn-main">
+            <span class="conn-name">${esc(c.name)}<span class="sdot ${c.ok ? "" : "bad"}"></span></span>
+            <span class="conn-det">${esc(c.detail || "")}</span>
+          </span>
+          <span class="conn-ms ${c.ok ? "ok" : "bad"}">${c.ok ? `${shown}<small>ms</small>` : "응답 없음"}</span>
+        </div>`;
+      }).join("");
+      document.getElementById("conn-time").textContent = h.tested_at_kst ? `${h.tested_at_kst} 테스트` : "–";
+      document.getElementById("phone-count").textContent = `${h.checks.filter(c => c.ok).length}/${h.checks.length} 연결 확인`;
+    }
+
+    function renderAgentConn() {
+      const host = document.getElementById("agent-conn-list");
+      if (!host) return;
+      const h = STATE.health;
+      if (!h || !(h.agents || []).length) { host.innerHTML = `<div class="empty">불러오는 중…</div>`; return; }
+      host.innerHTML = h.agents.filter(a => a.id !== "pepper").map(a => {
+        const st = a.online ? "active" : "offline";
+        const when = a.last_ts ? relTime(a.last_ts) : "발언 기록 없음";
+        return `<div class="conn-row">
+          ${pav(a.id, st, 24)}
+          <span class="conn-main">
+            <span class="conn-name">${esc(shortName(a.name))}<span class="sdot ${a.online ? "" : "bad"}"></span></span>
+            <span class="conn-det">셋톡 · 마지막 발언 ${esc(when)}</span>
+          </span>
+          <button class="ping-btn" onclick="pingAgentRow('${a.id}')">방 연결 확인</button>
+        </div>`;
+      }).join("");
+    }
+
+    function renderPhones() {
+      const host = document.getElementById("phone-list");
+      const apps = STATE.phones || [];
+      if (!apps.length) { host.innerHTML = `<div class="empty">앱 목록을 불러오지 못했습니다.</div>`; return; }
+      host.innerHTML = apps.map(a => `
+        <div class="ph-row">
+          <span class="ph-mark" style="--hue:${esc(a.hue || "#334155")}">${esc(a.mark || a.name.slice(0, 1))}</span>
+          <span class="ph-main">
+            <span class="ph-name">${esc(a.name)}</span>
+            <span class="ph-hint">${esc(a.hint || "")}</span>
+          </span>
+          <a class="launch-btn" href="${esc(a.url)}" target="_blank" rel="noopener">📱 앱 바로 열기</a>
+        </div>`).join("");
+    }
+
+    async function runHealth(manual) {
+      try {
+        const t0 = performance.now();
+        const r = await STATIC_API("health", { cache: "no-store" });
+        const d = await r.json();
+        STATE.selfMs = Math.round(performance.now() - t0);
+        if (d.ok) {
+          STATE.health = d;
+          renderConn(); renderAgentConn();
+          if (manual) showToast("셋톡·드라이브에 지금 다시 요청해 쟀습니다");
+        }
+      } catch (e) {
+        if (manual) showToast("연결 테스트 실패 · 잠시 후 다시");
+      }
+    }
+
+    async function pingAgentRow(id) {
+      showToast("지금 실제로 요청해 응답을 확인 중…");
+      await runHealth(false);
+      const h = STATE.health || {};
+      const st = (h.checks || []).find(c => c.id === "settalk") || {};
+      const ag = (h.agents || []).find(a => a.id === id) || {};
+      const nm = shortName(ag.name || id);
+      if (!st.ok) return showToast("셋톡 응답 없음 · 방 주소를 확인해 주세요");
+      showToast(`${nm} · 셋톡 방 연결 확인 ${st.ms}ms · 마지막 발언 ${ag.last_ts ? relTime(ag.last_ts) : "기록 없음"}`);
+    }
+
+    async function loadPhones() {
+      try {
+        const r = await STATIC_API("phones");
+        const d = await r.json();
+        if (d.ok) { STATE.phones = d.apps || []; STATE.phoneNote = d.note || ""; renderPhones(); }
+      } catch (e) { /* 다음 폴링에서 재시도 */ }
+    }
+
+    /* ============================================================
+       협업지도 — 3D 아바타 노드 + 부유/호흡 모션 + 흐르는 패킷
+       ============================================================ */
+    const MAP = {
+      w: 360, h: 296,
+      nodes: {
+        owner:  { x: 104, y: 2,   w: 152, h: 46 },
+        pepper: { x: 96,  y: 92,  w: 168, h: 92 },
+        muse:   { x: 2,   y: 52,  w: 90,  h: 50 },
+        gemini: { x: 268, y: 52,  w: 90,  h: 50 },
+        duet:   { x: 2,   y: 146, w: 90,  h: 50 },
+        grok:   { x: 268, y: 146, w: 90,  h: 50 },
+        dots:   { x: 2,   y: 214, w: 90,  h: 50 },
+        lounge: { x: 268, y: 214, w: 90,  h: 50 },
+        confirm:{ x: 108, y: 226, w: 144, h: 58 }
+      },
+      edges: [
+        { id: "e_owner",  d: "M180 48 L180 92",               color: "#fbbf24", w: 2.2 },
+        { id: "e_muse",   d: "M92 77 C116 77 126 100 144 112", color: "#60a5fa", w: 1.9 },
+        { id: "e_gem",    d: "M268 77 C244 77 234 100 216 112", color: "#60a5fa", w: 1.9 },
+        { id: "e_duet",   d: "M92 171 C114 171 126 158 144 148", color: "#60a5fa", w: 1.9 },
+        { id: "e_grok",   d: "M268 171 C246 171 234 158 216 148", color: "#60a5fa", w: 1.9 },
+        { id: "e_dots",   d: "M92 239 C104 239 112 246 128 250", color: "#34d399", w: 1.9 },
+        { id: "e_conf",   d: "M180 184 L180 226",             color: "#f472b6", w: 1.9 },
+        { id: "e_lounge", d: "M268 239 C242 239 226 205 208 178", color: "#60a5fa", w: 1.9 }
+      ]
+    };
+
+    const NODE_TONE = {
+      owner:  { fill: "#3f1726", stroke: "#fb7185", main: "#ffe4e9", sub: "#fda4b4" },
+      confirm:{ fill: "#3d1220", stroke: "#fb7185", main: "#ffe4e9", sub: "#fda4b4" },
+      lounge: { fill: "#0f3b31", stroke: "#34d399", main: "#d7ffee", sub: "#6ee7b7" }
+    };
+    const HALO_COLOR = { active: "#4ade9e", attention: "#ff8da6", done: "#4ade9e", blocked: "#ff8da6", idle: "#f5c04a" };
+
+    function nodeSvg(key, n) {
+      const isBig = key === "pepper";
+      const avKey = key === "confirm" ? "owner" : key;
+      const pend = realPending();
+      const st = key === "owner" ? "rest"
+        : key === "confirm" ? (pend ? "attention" : "done")
+        : key === "lounge" ? (LIVE_OK ? "active" : "offline")
+        : stateOf(key);
+      const label = key === "owner" ? "방 주인"
+        : key === "confirm" ? `컨펌 대기 ${pend}건`
+        : key === "lounge" ? "라운지"
+        : shortName((agentById(key) || {}).name || key);
+      const sub = key === "owner" ? "최종 컨펌 · 지시"
+        : key === "confirm" ? (pend ? "방 주인 결정 필요" : "대기 없음 · 모두 처리")
+        : key === "lounge" ? (LIVE_OK ? "셋톡 연결됨" : "보기 전용")
+        : (stateOf(key) === "offline" ? "확인 불가" : stateLabelShort(key));
+      const tone = NODE_TONE[key] || { fill: "url(#nodeMain)", stroke: "#7db2ff", main: "#eff6ff", sub: "#a9c6f5" };
+      const click = key === "owner" || key === "confirm" ? "switchTab('confirm')"
+        : key === "lounge" ? "switchTab('lounge')" : `openAgentSheet('${key}')`;
+      const size = isBig ? 48 : (key === "owner" || key === "confirm" ? 32 : 34);
+      const ax = n.x + (isBig ? 11 : (key === "owner" || key === "confirm" ? 9 : 7));
+      const ay = n.y + (n.h - size) / 2;
+      const cx = ax + size / 2, cy = ay + size / 2;
+      const ring = key === "confirm" ? "#fb7185" : key === "lounge" ? "#34d399" : "#8fb8e8";
+      const delay = ((key.length * 7) % 9) / 10;
+      const textX = ax + size + (isBig ? 9 : 8);
+      let nameFs = isBig ? 13 : (key === "owner" ? 11.2 : 10);
+      let subFs = isBig ? 8.6 : 7.2;
+      /* 이름·상태가 노드 밖으로 넘치지 않게 폭에 맞춰 조금 줄인다 */
+      const room = isBig ? (n.w - (textX - n.x) - 10) : Math.max(26, n.x + n.w - textX - 5);
+      if (!isBig) {
+        if (label.length * nameFs > room) nameFs = Math.max(7.8, room / label.length);
+        if (sub.length * subFs > room) subFs = Math.max(6.2, room / sub.length);
+      }
+      const nameY = isBig ? n.y + 37 : n.y + n.h / 2 - 2;
+      const subY = isBig ? n.y + 54 : n.y + n.h / 2 + 11;
+      const tx = isBig ? textX : (textX + n.x + n.w) / 2;
+      const anchor = isBig ? "start" : "middle";
+      const halo = ("active" === st || "attention" === st)
+        ? `<circle class="nhalo" cx="${cx}" cy="${cy}" r="${(size / 2 + 4).toFixed(1)}" fill="none" stroke="${HALO_COLOR[st] || "#8fb8e8"}" stroke-width="2.2"/>` : "";
+      const art = AVATAR[avKey]
+        ? `<image class="nbreath" x="${ax}" y="${ay}" width="${size}" height="${size}"
+                  href="${AVATAR[avKey]}" preserveAspectRatio="xMidYMid slice" style="animation-delay:-${(delay * 3).toFixed(1)}s"/>`
+        : `<circle cx="${cx}" cy="${cy}" r="${(size / 2 - 1).toFixed(1)}" fill="#2a1a06" stroke="#f5c04a" stroke-width="1.4"/>
+           <text x="${cx}" y="${(cy + size * 0.2).toFixed(1)}" text-anchor="middle" font-size="${(size * 0.56).toFixed(1)}">👑</text>`;
+      const prog = isBig && STATE.activeFlow ? `${STATE.activeFlow.done}/${STATE.activeFlow.total}` : "";
+      return `<g class="node" onclick="${click}" role="button" tabindex="0" aria-label="${esc(label)} · ${esc(sub)}">
+        <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${isBig ? 16 : 13}"
+              fill="${tone.fill}" fill-opacity="${isBig ? ".92" : ".62"}"
+              stroke="${tone.stroke}" stroke-opacity="${isBig ? ".85" : ".4"}" stroke-width="${isBig ? 1.5 : 1.1}"
+              ${isBig ? 'filter="url(#glow)"' : ""}/>
+        ${halo}
+        <g class="nfloat" style="animation-delay:-${delay}s">${art}</g>
+        <circle cx="${cx}" cy="${cy}" r="${(size / 2 + 1).toFixed(1)}" fill="none" stroke="${ring}" stroke-opacity=".85" stroke-width="1.5"/>
+        <text x="${tx}" y="${nameY}" text-anchor="${anchor}" font-size="${nameFs}" font-weight="800" fill="${tone.main}" letter-spacing="-.2">${esc(label)}</text>
+        <text x="${tx}" y="${subY}" text-anchor="${anchor}" font-size="${subFs}" font-weight="600" fill="${tone.sub}">${esc(sub)}</text>
+        ${prog ? `<text x="${n.x + n.w - 12}" y="${n.y + 54}" text-anchor="end" font-size="8.5" font-weight="700" fill="#9db4d6">${prog}</text>` : ""}
+      </g>`;
+    }
+
+    function pktSvg(e, i) {
+      const dur = 4.6 + (i % 4) * 0.85;     // 4.6 ~ 7.2초
+      const begin = +(i * 0.45).toFixed(2);
+      const head = `<circle r="2.6" fill="${e.color}" opacity=".95">
+          <animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite"><mpath href="#${e.id}"/></animateMotion>
+        </circle>`;
+      const trail = (r, op, lag) => `<circle r="${r}" fill="${e.color}" opacity="${op}">
+          <animateMotion dur="${dur}s" begin="${(begin + lag).toFixed(2)}s" repeatCount="indefinite"><mpath href="#${e.id}"/></animateMotion>
+        </circle>`;
+      return `<g class="pkt" opacity="0">
+        <animate attributeName="opacity" values="0;1" dur="0.5s" begin="${begin}s" fill="freeze"/>
+        <circle r="7.5" fill="${e.color}" opacity=".10">
+          <animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite"><mpath href="#${e.id}"/></animateMotion>
+        </circle>
+        ${head}${trail(1.7, .45, 0.10)}${trail(1.1, .22, 0.20)}
+      </g>`;
+    }
+
+    let MAP_SIG = "__init__";
+
+    function drawMap() {
+      const host = document.getElementById("map-svg");
+      if (!host) return;
+      if (!host.childElementCount) {
+        const paths = MAP.edges.map(e => `<path id="${e.id}" d="${e.d}" fill="none" stroke="${e.color}" stroke-width="${e.w}" stroke-opacity=".45" class="flow-line"/>`).join("");
+        host.innerHTML = `
+        <svg id="collab-svg" viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="에이전트 협업 지도 — 방 주인, 6명의 에이전트, 라운지, 컨펌 대기">
+          <defs>
+            <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="3" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="nodeMain" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1e4fa8" stop-opacity=".62"/>
+              <stop offset="1" stop-color="#16305f" stop-opacity=".52"/>
+            </linearGradient>
+          </defs>
+          ${paths}
+          <g id="map-pkts"></g>
+          <g id="map-nodes"></g>
+        </svg>`;
+        MAP_SIG = "__init__";
+      }
+      const nodesG = document.getElementById("map-nodes");
+      if (nodesG) nodesG.innerHTML = Object.entries(MAP.nodes).map(([k, n]) => nodeSvg(k, n)).join("");
+
+      const set = activeEdgeSet();
+      MAP.edges.forEach(e => {
+        const p = document.getElementById(e.id);
+        if (p) p.classList.toggle("act", set.has(e.id));
+      });
+      const sig = [...set].sort().join(",");
+      if (sig !== MAP_SIG) {
+        const pktsG = document.getElementById("map-pkts");
+        if (pktsG) pktsG.innerHTML = MAP.edges.map(e => set.has(e.id) ? pktSvg(e, edgeIndex(e.id)) : "").join("");
+        MAP_SIG = sig;
+      }
+      applyMotionPref();
+    }
+
+    function edgeIndex(id) { return Math.max(0, MAP.edges.findIndex(e => e.id === id)); }
+
+    /* 모션은 지금 실행/대기 중인 흐름에만 — 나머지 선은 정적으로 둔다 */
+    function activeEdgeSet() {
+      const set = new Set();
+      const cur = (STATE.activeFlow && STATE.activeFlow.current) || {};
+      const pending = realPending() > 0;
+      if (pending) set.add("e_conf");
+      if (cur.state === "active") {
+        if (cur.agent === "owner") set.add("e_owner");
+        else if (cur.agent === "lounge") set.add("e_lounge");
+        else if (cur.agent && cur.agent !== "pepper") set.add("e_" + (cur.agent === "gemini" ? "gem" : cur.agent));
+        else set.add("e_owner");
+      }
+      return set;
+    }
+
+    function applyMotionPref() {
+      const svg = document.getElementById("collab-svg");
+      if (!svg || !svg.pauseAnimations) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce || document.hidden) svg.pauseAnimations(); else svg.unpauseAnimations();
+    }
+
+    function renderReadout() {
+      const host = document.getElementById("map-readout");
+      const flows = STATE.flows || [];
+      if (!flows.length) { host.innerHTML = `<div class="empty" style="color:#9fb6d8">흐름 정보가 없습니다.</div>`; return; }
+      host.innerHTML = flows.map(f => {
+        const done = f.steps.filter(s => s.state === "done").length;
+        const act = f.steps.some(s => s.state === "active");
+        const wait = f.steps.some(s => s.state === "waiting") && !act;
+        return `<button class="ro-row" onclick="focusFlow('${f.id}')">
+          <span class="ro-em">${pav(f.owner, f.status === "done" ? "done" : f.status === "waiting" ? "attention" : "active", 18)}</span>
+          <span class="ro-title">${esc(f.title)}</span>
+          <span class="ro-seg">${f.steps.map(s => `<i class="${s.state}"></i>`).join("")}</span>
+          <span class="ro-state ${act ? "act" : wait ? "wait" : ""}">${done}/${f.total}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function focusFlow(id) {
+      switchTab("map");
+      setTimeout(() => {
+        const el = document.getElementById("flow-" + id);
+        if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.animate?.([{ transform: "scale(.985)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" }); }
+      }, 160);
+    }
+
+    /* ============================================================
+       흐름 카드
+       ============================================================ */
+    const STEP_MARK = { done: "✓", active: "●", waiting: "" };
+
+    function renderFlows() {
+      const host = document.getElementById("flows-list");
+      const flows = STATE.flows || [];
+      if (!flows.length) { host.innerHTML = `<div class="empty">작업 흐름이 없습니다.</div>`; return; }
+      host.innerHTML = flows.map(f => {
+        const pillCls = f.status === "done" ? "ok" : f.status === "waiting" || f.status === "held" ? "bad" : f.status === "revision" ? "violet" : "blue";
+        const n = f.steps.length;
+        const done = f.steps.filter(s => s.state === "done").length;
+        const fillW = Math.max(0, Math.min(100, ((done + (f.steps.some(s => s.state === "active") ? 0.5 : 0)) / n) * 100));
+        const cur = f.current || {};
+        const curKey = cur.agent === "lounge" ? "lounge" : cur.agent === "owner" ? "owner" : cur.agent;
+        const curName = cur.agent === "owner" ? "방 주인"
+          : cur.agent === "lounge" ? "셋톡"
+          : shortName((agentById(cur.agent) || {}).name || cur.agent);
+        const curState = cur.state === "done" ? "done" : cur.state === "waiting" ? "attention" : "active";
+        const proj = f.project || null;
+        const links = proj ? `<span class="fc-links" onclick="event.stopPropagation()">
+            <a class="proj-chip mini" href="${esc(proj.miniapp)}">${scopeTag(true)} ${esc(proj.miniapp_name)}</a>
+            ${proj.url ? `<a class="proj-chip" href="${esc(proj.url)}" target="_blank" rel="noopener" data-web data-title="${esc(proj.name)}" data-label="${esc(proj.url_label)}">${scopeTag(false)} ${esc(proj.url_label)} ↗</a>` : `<span class="proj-chip soon" aria-disabled="true">준비 중</span>`}
+          </span>` : `<span class="fc-links"><span class="proj-chip soon" aria-disabled="true">준비 중</span></span>`;
+        return `<div class="flow-card" id="flow-${f.id}" role="button" tabindex="0"
+             onclick="openFlowTarget('${f.target_item || ""}','${f.target_agent || ""}')"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFlowTarget('${f.target_item || ""}','${f.target_agent || ""}')}">
+          <span class="fc-top">
+            ${pav(f.owner, f.status === "done" ? "done" : f.status === "waiting" ? "attention" : f.status === "held" ? "blocked" : "active", 28)}
+            <span class="fc-title">${esc(f.title)}</span>
+            <span class="pill ${pillCls}">${esc(f.status_text)}</span>
+          </span>
+          <span class="rail">
+            <span class="rail-track"></span>
+            <span class="rail-fill" style="width:${fillW}%"></span>
+            <span class="rail-steps" style="grid-template-columns:repeat(${n},1fr)">
+              ${f.steps.map(s => `<span class="step ${s.state}">
+                <span class="rdot">${STEP_MARK[s.state] || ""}</span>
+                <span class="slabel">${esc(s.label)}</span>
+              </span>`).join("")}
+            </span>
+          </span>
+          ${links}
+          <span class="fc-foot">
+            <span class="fc-now">${cur.state === "active" ? "지금" : cur.state === "done" ? "완료" : "대기"} · <b class="who-inline">${pav(curKey, curState, 16)}${esc(curName)}</b> — ${esc(cur.label || "")}</span>
+            <span class="fc-time">${esc(STATE.syncKst || "–")}</span>
+            <span class="fc-count"><b class="num">${done}</b>/${f.total}</span>
+          </span>
+        </div>`;
+      }).join("");
+    }
+
+    function openFlowTarget(itemId, agentId) {
+      if (itemId) {
+        switchTab("confirm");
+        setTimeout(() => {
+          const el = document.getElementById("item-" + itemId);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 150);
+      } else if (agentId) openAgentSheet(agentId);
+    }
+
+    function goNow() {
+      const f = STATE.activeFlow;
+      if (f) focusFlow(f.id); else switchTab("map");
+    }
+
+    /* ============================================================
+       컨펌 안건
+       ============================================================ */
+    const ST_LABEL = { pending: "● 대기", approved: "✓ 승인", held: "⏸ 보류", revision: "✏️ 수정", done: "✓ 완료" };
+    const ARC_PILL = {
+      approved: `<span class="st-pill busy">승인 · 실행중</span>`,
+      revision: `<span class="st-pill revision">수정 · 반영중</span>`,
+      done: `<span class="st-pill approved">결과 도착 · 완료</span>`,
+      held: `<span class="st-pill held">보류</span>`
+    };
+
+    function renderItems() {
+      const host = document.getElementById("confirm-list");
+      const all = STATE.items || [];
+      const real = all.filter(i => !isTestItem(i));
+      const tests = all.filter(isTestItem);
+      const cnt = { pending: 0, approved: 0, held: 0, revision: 0, done: 0 };
+      real.forEach(i => { if (cnt[i.status] != null) cnt[i.status]++; });
+      document.getElementById("confirm-count").textContent =
+        `${cnt.pending}건 대기 / 전체 ${real.length}건` + (tests.length ? ` · 테스트 ${tests.length}건 별도` : "");
+      document.getElementById("st-pend").textContent = cnt.pending;
+      document.getElementById("st-ok").textContent = cnt.approved + cnt.done;
+      document.getElementById("st-hold").textContent = cnt.held;
+      document.getElementById("st-rev").textContent = cnt.revision;
+
+      const pend = real.filter(i => i.status === "pending");
+      const run = real.filter(i => i.status === "approved" || i.status === "revision");
+      const fin = real.filter(i => i.status === "done");
+      const held = real.filter(i => i.status === "held");
+
+      const prevOpen = {};
+      document.querySelectorAll("#confirm-list details").forEach((el, i) => {
+        const key = el.id || ("idx-" + i);
+        if (el.open) prevOpen[key] = true;
+      });
+
+      host.innerHTML =
+        (pend.length
+          ? pend.map(itemCard).join("")
+          : `<div class="empty">${real.length ? "대기 안건이 없습니다 · 모두 처리했습니다 ✅" : "안건이 없습니다."}</div>`)
+        + archiveSec("held", held, "보류", "보류로 남긴 안건 · 펼쳐 보기", "⏸")
+        + archiveSec("done", [...fin, ...run], "완료", "승인·수정은 실행 중 · 결과 도착 시 완료", "✅", { fin, run })
+        + testSec(tests);
+
+      document.querySelectorAll("#confirm-list details").forEach((el, i) => {
+        const key = el.id || ("idx-" + i);
+        if (prevOpen[key]) el.open = true;
+      });
+      applyConnState();
+    }
+
+    /* [테스트] 안건 — 실제 승인 대기 건수·실행 배지와 섞이지 않게 따로 모아 둔다 */
+    function testSec(list) {
+      if (!list.length) return "";
+      const row = (it) => `
+            <details class="arc-it" id="test-it-${it.id}">
+              <summary class="arc-row">
+                <span class="tag test">🧪 ${esc(it.tag || "테스트")}</span>
+                <span class="arc-title">${esc(it.title)}</span>
+                ${ARC_PILL[it.status] || `<span class="st-pill ${esc(it.status)}">${esc(ST_LABEL[it.status] || it.status)}</span>`}
+              </summary>
+              <div class="arc-detail">
+                <div class="cf-detail">${esc(it.detail || "")}</div>
+                <div class="arc-when">테스트 안건 · 실제 승인 대기 건수와 실행 배지에 들어가지 않습니다 · 담당 ${esc(it.agent || "")}</div>
+              </div>
+            </details>`;
+      return `<details class="arc test-arc" id="arc-test">
+        <summary class="arc-head">
+          <span class="arc-ic">🧪</span>
+          <span class="arc-t">[테스트] 테스트 안건</span>
+          <span class="arc-c num">${list.length}</span>
+          <span class="arc-hint">대기 숫자에 포함 안 됨</span>
+          <span class="chev">▾</span>
+        </summary>
+        <div class="arc-body">${list.map(row).join("")}</div>
+        <div class="test-foot">테스트 항목은 실제 결정·실행과 분리해 보관합니다. 셋톡에 공유할 때도 첫 줄에 [테스트·실행 금지]가 붙습니다.</div>
+      </details>`;
+    }
+
+    /* 처리한 안건은 지우지 않고 접힌 기록으로 남긴다 */
+    const ARC_NOTE = { approved: "승인됨 · 실행은 셋톡에서 진행 중", revision: "수정 지시 · 반영 중", done: "결과 도착 · 작업 완료", held: "보류 · 펼쳐서 다시 보기" };
+    function archiveSec(kind, list, label, hint, icon, groups) {
+      if (!list.length) return "";
+      const row = (it) => `
+            <details class="arc-it" id="arc-it-${it.id}">
+              <summary class="arc-row">
+                <span class="tag">${it.tag_emoji || "📌"} ${esc(it.tag)}</span>
+                <span class="arc-title">${esc(it.title)}</span>
+                ${ARC_PILL[it.status] || `<span class="st-pill">${esc(it.status)}</span>`}
+              </summary>
+              <div class="arc-detail">
+                <div class="cf-detail">${esc(it.detail || "")}</div>
+                ${it.note ? `<div class="cf-note">📝 ${esc(it.note)}</div>` : ""}
+                ${(it.links || []).length ? `<div class="link-row">${it.links.map(l => `<a class="ext-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-web data-title="${esc(it.title)}">${scopeTag(false)} ${esc(l.label)} ↗</a>`).join("")}</div>` : ""}
+                ${(it.status === "approved" || it.status === "revision")
+                  ? `<button class="btn btn-ghost" data-write style="width:100%;margin-top:7px;font-size:10.5px;padding:8px" onclick="markDone('${it.id}')">결과 도착 → 완료로 옮기기</button>` : ""}
+                <div class="arc-when">${esc(ARC_NOTE[it.status] || "")} · 처리 ${esc(String(it.updated_at || "").slice(5, 16).replace("T", " "))} · 담당 ${esc(it.agent || "")}</div>
+              </div>
+            </details>`;
+      const body = groups
+        ? [
+            groups.run && groups.run.length ? `<div class="arc-group">승인·수정 처리 · 실행 중 <b class="num">${groups.run.length}</b></div>` + groups.run.map(row).join("") : "",
+            groups.fin && groups.fin.length ? `<div class="arc-group">결과 도착 <b class="num">${groups.fin.length}</b></div>` + groups.fin.map(row).join("") : ""
+          ].join("")
+        : list.map(row).join("");
+      return `<details class="arc" id="arc-${kind}">
+        <summary class="arc-head">
+          <span class="arc-ic">${icon}</span>
+          <span class="arc-t">${label}</span>
+          <span class="arc-c num">${list.length}</span>
+          <span class="arc-hint">${hint}</span>
+          <span class="chev">▾</span>
+        </summary>
+        <div class="arc-body">${body}</div>
+      </details>`;
+    }
+
+    async function markDone(id) {
+      if (!serverReady()) return;
+      const it = STATE.items.find(x => x.id === id);
+      if (!it) return;
+      const prev = it.status;
+      it.status = "done"; it.updated_at = new Date().toISOString();
+      renderItems(); updateBadge(); drawMap();
+      try {
+        const r = await STATIC_API("confirm", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, decision: "done", note: it.note || "" })
+        });
+        const d = await r.json();
+        if (!d.ok) throw new Error("fail");
+        showToast("결과 도착으로 옮겼습니다 · 완료");
+        await loadAll();
+      } catch (e) {
+        it.status = prev; renderItems();
+        showToast("변경 실패 · 다시 시도해 주세요");
+      }
+    }
+
+    function itemCard(it) {
+      const proj = it.project || null;
+      const projUrl = proj && proj.url ? proj.url : "";
+      const ownLinks = (it.links || []).filter(l => !projUrl || l.url !== projUrl);
+      const links = ownLinks.length
+        ? ownLinks.map(l => `<a class="ext-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-web data-title="${esc(it.title)}">${scopeTag(false)} ${esc(l.label)} ↗</a>`).join("")
+        : (proj ? "" : `<span class="no-link">연결 문서 준비 중</span>`);
+      const agents = String(it.agent || "").split("·").map(s => s.trim()).filter(Boolean)
+        .map(nm => `<span class="who-inline">${pav(keyOf(nm) || "pepper", stateOf(keyOf(nm)), 15)}${esc(nm)}</span>`).join(" ");
+      const projChips = proj
+        ? `<a class="proj-chip mini" href="${esc(proj.miniapp)}">${scopeTag(true)} ${esc(proj.miniapp_name)}</a>`
+          + (proj.url ? `<a class="proj-chip" href="${esc(proj.url)}" target="_blank" rel="noopener" data-web data-title="${esc(proj.name)}" data-label="${esc(proj.url_label)}">${scopeTag(false)} ${esc(proj.url_label)} ↗</a>`
+                      : `<span class="proj-chip soon" aria-disabled="true">준비 중</span>`)
+        : `<span class="proj-chip soon" aria-disabled="true">준비 중</span>`;
+      return `
+        <div id="item-${it.id}" class="cf-card pending">
+          <div class="cf-top">
+            <span class="tag">${it.tag_emoji || "📌"} ${esc(it.tag)}</span>
+            <span class="tag agent">${agents}</span>
+            <span class="st-pill ${it.status}">${ST_LABEL[it.status] || esc(it.status)}</span>
+          </div>
+          <div class="cf-title">${esc(it.title)}</div>
+          <div class="cf-detail">${esc(it.detail)}</div>
+          <div class="link-row">${projChips}${links}<button class="ext-link plain" data-write onclick="shareItem('${it.id}')">💬 방에 공유</button></div>
+          ${it.note ? `<div class="cf-note">📝 ${esc(it.note)}</div>` : ""}
+          <div style="margin-top:8px">
+            <input id="note-${it.id}" type="text" placeholder="메모 · 수정 지시 (선택)" value="${esc(it.note || "")}" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ok" data-write data-item="${it.id}" onclick="decideItem('${it.id}','approved')">✓ 승인</button>
+            <button class="btn btn-hold" data-write data-item="${it.id}" onclick="decideItem('${it.id}','held')">⏸ 보류</button>
+            <button class="btn btn-rev" data-write data-item="${it.id}" onclick="decideItem('${it.id}','revision')">✏️ 수정</button>
+          </div>
+        </div>`;
+    }
+
+    const IN_FLIGHT = {};
+    async function decideItem(id, decision) {
+      if (IN_FLIGHT[id]) return;
+      if (!serverReady()) return;
+      const it = STATE.items.find(x => x.id === id);
+      if (!it) return;
+      IN_FLIGHT[id] = true;
+      const prev = it.status;
+      const noteEl = document.getElementById("note-" + id);
+      const note = noteEl ? noteEl.value.trim() : "";
+      const card = document.getElementById("item-" + id);
+      const pill = card ? card.querySelector(".st-pill") : null;
+      const btns = card ? card.querySelectorAll("button[data-item='" + id + "']") : [];
+      if (pill) { pill.textContent = "⏳ 전송 중"; pill.className = "st-pill busy"; }
+      btns.forEach(b => b.disabled = true);
+      try {
+        const r = await STATIC_API("confirm", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, decision, note })
+        });
+        const d = await r.json();
+        if (!d.ok) throw new Error("fail");
+        /* 즉시 반영 — 대기 목록에서 빠지고 완료/보류 기록으로 넘어간다 */
+        it.status = decision;
+        it.note = note;
+        it.updated_at = new Date().toISOString();
+        renderItems(); updateBadge(); renderRooms(); renderHubStrip(); drawMap();
+        showToast(decision === "held"
+          ? "보류로 옮겼습니다 · 대기 숫자에서 뺐어요"
+          : "완료로 옮겼습니다 · 셋톡에 공유");
+        await loadAll();
+      } catch (e) {
+        it.status = prev;
+        showToast("처리 실패 · 다시 시도해 주세요");
+        renderItems(); updateBadge();
+      } finally {
+        setTimeout(() => { IN_FLIGHT[id] = false; }, 900);
+      }
+    }
+
+    async function shareItem(id) {
+      if (!serverReady()) return;
+      showToast("셋톡 방에 공유 중…");
+      try {
+        const r = await STATIC_API("share", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+        const d = await r.json();
+        showToast(d.ok ? "셋톡 방에 공유했습니다" : "공유 실패 · 잠시 후 다시");
+      } catch (e) { showToast("네트워크 오류"); }
+    }
+
+    /* ============================================================
+       에이전트 / 채널 시트
+       ============================================================ */
+    let currentAgentId = null;
+
+    function cropBanner(room) {
+      const img = document.getElementById("sh-banner-img");
+      const box = document.getElementById("sh-banner");
+      if (!img || !box) return;
+      const W = box.clientWidth;
+      const natural = 1536 / 1024;
+      const imgW = W / room.w;
+      const imgH = imgW * natural;
+      img.style.width = imgW + "px";
+      img.style.left = (-room.x * imgW) + "px";
+      img.style.top = (-room.y * imgH) + "px";
+    }
+
+    function roomOfAgent(agentId) {
+      const key = Object.keys(ROOMS).find(k => ROOMS[k].agent === agentId);
+      return key ? ROOMS[key] : null;
+    }
+
+    function openAgentSheet(agentId) {
+      const a = agentById(agentId);
+      if (!a) return;
+      currentAgentId = agentId;
+      const room = roomOfAgent(agentId);
+      const recent = (STATE.live.agent_recent && STATE.live.agent_recent[agentId]) || [];
+      const mi = modeInfo(a.mode);
+      const links = (a.links && a.links.length)
+        ? a.links.map(l => `<a class="ext-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-web data-title="${esc(a.name)}">${scopeTag(false)} ${esc(l.label)}</a>`).join("")
+        : "";
+      const partners = (PARTNERS[agentId] || []).map(pid => {
+        const p = agentById(pid);
+        return p ? `<button class="partner" onclick="openAgentSheet('${p.id}')">${av(p.id, stateOf(p.id), 15)} ${esc(p.name.split(" ")[0])}</button>` : "";
+      }).join("");
+      const short = a.name.split(" ")[0];
+      const relatedFlows = STATE.flows.filter(f => (f.steps || []).some(s => s.agent === agentId));
+      const pend = pendingOf(agentId);
+
+      document.getElementById("sheet-body").innerHTML = `
+        <div class="sh-banner" id="sh-banner">
+          <img id="sh-banner-img" src="building-v3.jpg" alt="" />
+          <span class="sh-badge">${room ? room.floor + " · " + esc(room.label) : a.floor + "F"}</span>
+        </div>
+        <div class="sh-head">
+          <div class="sh-emoji">${pav(agentId, stateOf(agentId), 44)}</div>
+          <div style="min-width:0">
+            <div class="sh-name">${esc(a.name)}</div>
+            <div class="sh-role">${esc(stateLabel(a.id))} · ${a.floor}층 · ${esc(a.role)}</div>
+          </div>
+        </div>
+        <div class="sh-links">
+          ${a.launch_url ? `<a class="ext-link green" href="${esc(a.launch_url)}" target="_blank" rel="noopener">📱 앱/웹 열기</a>` : ""}
+          <button class="ext-link plain" onclick="pingAgent('${esc(short)}')">📡 응답 확인 요청</button>
+          ${links}
+        </div>
+        <div class="sh-sum">
+          <div><b>담당</b> · ${esc(a.summary)}</div>
+          <div class="tools"><b>도구</b> · ${esc(a.tools)}</div>
+        </div>
+        ${relatedFlows.length ? `
+        <div class="sh-sec">
+          <div class="sh-sec-t">🗺️ 맡은 업무 · 눌러서 프로젝트로 <span>${relatedFlows.length}건</span></div>
+          ${relatedFlows.map(f => {
+            const p = f.project;
+            return `<div class="proj-block">
+              <button class="pr-top" onclick="gotoItem('${esc(f.target_item || "")}')">
+                <span class="pr-t">${esc(f.title)} <span class="chev" style="font-size:11px">›</span></span>
+                <span class="pr-s">${esc(f.status_text)} · ${f.done}/${f.total} · ${esc(f.current.label)}</span>
+              </button>
+              <span class="pr-links">
+                ${p ? `<a class="proj-chip mini" href="${esc(p.miniapp)}">${scopeTag(true)} ${esc(p.miniapp_name)}</a>` : `<span class="proj-chip soon" aria-disabled="true">준비 중</span>`}
+                ${p && p.url ? `<a class="proj-chip" href="${esc(p.url)}" target="_blank" rel="noopener" data-web data-title="${esc(p.name)}" data-label="${esc(p.url_label)}">${scopeTag(false)} ${esc(p.url_label)} ↗</a>` : `<span class="proj-chip soon" aria-disabled="true">준비 중</span>`}
+                <button class="proj-chip" onclick="gotoItem('${esc(f.target_item || "")}')">안건 보기 ›</button>
+              </span>
+            </div>`;
+          }).join("")}
+        </div>` : ""}
+        <div class="sh-sec">
+          <div class="sh-sec-t">⚙️ 상태 · 자율성</div>
+          <div class="grid-2" style="margin-bottom:7px">
+            <select id="cfg-mode">
+              <option value="active" ${a.mode === "active" ? "selected" : ""}>🟢 작업중</option>
+              <option value="standby" ${a.mode === "standby" ? "selected" : ""}>🟡 대기</option>
+              <option value="paused" ${a.mode === "paused" ? "selected" : ""}>🔴 일시중지</option>
+            </select>
+            <input id="cfg-auto" type="text" value="${esc(a.autonomy || "")}" placeholder="자율성 규칙" />
+          </div>
+          <input id="cfg-dir" type="text" value="${esc(a.directive || "")}" placeholder="고정 지침 메모" />
+          <button class="btn btn-primary" style="margin-top:7px" onclick="saveAgentCfg('${a.id}')">설정 저장</button>
+        </div>
+        <div class="sh-sec">
+          <div class="sh-sec-t">💬 최근 셋톡 발언 <span>${recent.length}건</span></div>
+          ${recent.length ? recent.map(m => `<div class="sh-msg">${m.ts ? `<span class="t">${esc(String(m.ts).slice(0, 16).replace("T", " "))}</span>` : ""}${esc(m.text)}</div>`).join("")
+            : `<div class="sh-msg" style="color:var(--faint)">최근 발언이 없습니다.</div>`}
+        </div>
+        <div class="sh-sec">
+          <div class="sh-sec-t">⚡ 1:1 지시</div>
+          <div class="quick-row">
+            <input id="quick-msg" type="text" placeholder="@${esc(short)} 에게 바로 지시…" />
+            <button class="btn btn-ok" onclick="quickSend('${esc(short)}')">전송</button>
+          </div>
+        </div>
+        ${partners ? `<div class="sh-sec"><div class="sh-sec-t">🤝 협업 상대 <span>누르면 전환</span></div><div class="partner-row">${partners}</div></div>` : ""}
+        ${pend ? `<div class="sh-sec"><button class="btn btn-ghost" style="width:100%" onclick="closeSheet();switchTab('confirm')">👑 내 컨펌 대기 ${pend}건 보기</button></div>` : ""}
+      `;
+      document.getElementById("sheet-bg").classList.add("open");
+      requestAnimationFrame(() => { if (room) cropBanner(room); });
+    }
+
+    function openChannelSheet(chId) {
+      const ch = STATE.channels.find(x => x.id === chId);
+      if (!ch) return;
+      currentAgentId = null;
+      document.getElementById("sheet-body").innerHTML = `
+        <div class="sh-head" style="margin-top:6px">
+          <div class="sh-emoji">${ch.emoji}</div>
+          <div style="min-width:0"><div class="sh-name">${esc(ch.name)}</div><div class="sh-role">${esc(ch.sub)}</div></div>
+        </div>
+        <div class="sh-sum">
+          <div><b>지금</b> · ${esc(ch.headline || ch.state || "-")}</div>
+          <div class="tools" style="color:var(--blue);font-weight:700"><b>상태</b> · ${esc(ch.state || "-")}</div>
+        </div>
+        ${(ch.rows || []).length ? `
+        <div class="sh-sec">
+          <div class="sh-sec-t">📊 세부 지표</div>
+          ${ch.rows.map(r => `<div class="chx-row" style="padding:6px 2px;border-bottom:1px solid var(--line)">
+            <span class="chx-k">${esc(r.k)}</span><span class="chx-v" style="flex:1">${esc(r.v)}</span><span class="chx-n">${esc(r.note || "")}</span></div>`).join("")}
+        </div>` : ""}
+        ${ch.next ? `<div class="chx-next" style="margin-top:10px">📅 ${esc(ch.next)}</div>` : ""}
+        <div class="sh-sec">
+          <div class="sh-sec-t">🔗 바로 열기</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${(ch.links || []).map(l => `<a class="ext-link" style="justify-content:space-between;padding:10px 12px;font-size:11.5px" href="${esc(l.url)}" target="_blank" rel="noopener" data-web data-title="${esc(ch.name)}"><span>${scopeTag(false)} ${esc(l.label)}</span><span>열기 ↗</span></a>`).join("")}
+          </div>
+        </div>`;
+      document.getElementById("sheet-bg").classList.add("open");
+    }
+
+    function openPrivacySheet() {
+      currentAgentId = null;
+      document.getElementById("sheet-body").innerHTML = `
+        <div class="pp-hero">
+          <div class="ico">🔒</div>
+          <div>
+            <b>PIN 잠금 · 보기 전용</b>
+            <span>이 화면은 피클 밖에서도 열리는 공개 주소에 있고, 6자리 PIN을 넣어야 내용이 풀립니다</span>
+          </div>
+        </div>
+        <div class="sh-sec" style="margin-top:12px">
+          <div class="sh-sec-t">지금 실제로 이렇게 동작합니다</div>
+          <div class="pp-item"><div class="pi">🔐</div><div><b>내용은 암호로 잠겨 있습니다</b><p>건물 그림·잠금 화면 같은 겉모습만 공개되어 있고, 방 이름·안건·채널 지표·프로젝트 주소는 <b>PIN으로만 풀리는 암호(AES-GCM)</b> 안에 들어 있습니다. PIN은 어디에도 저장되지 않고 이 기기 안에서만 열쇠로 쓰입니다.</p></div></div>
+          <div class="pp-item"><div class="pi">🪪</div><div><b>실명·개인정보 0건</b><p>이름·연락처·주소·개인 계정 ID·직장·가족 정보는 암호 안에도 넣지 않았습니다. 들어 있는 값은 역할·채널 지표·안건과 방 주인이 운영하는 공개 채널 주소뿐입니다.</p></div></div>
+          <div class="pp-item"><div class="pi">🚫</div><div><b>여기서는 아무것도 보내지 않습니다</b><p>승인·보류·지시 전송·새 안건 등록 버튼은 <b>보기 전용</b>이라 눌러도 아무 곳으로도 가지 않습니다. 실제 처리는 피클 앱 안의 원래 화면에서 합니다.</p></div></div>
+          <div class="pp-item"><div class="pi">⚠️</div><div><b>정직하게 말하면</b><p>6자리 PIN은 마음먹고 오래 시도하는 사람을 완전히 막지는 못합니다. 주소를 아는 사람이 PIN을 넘겨 짐작할 수 있으니 <b>주소와 PIN을 함께 공개하지 마세요</b>. 화면을 캡처하거나 기기 기록에 남는 것은 기기 쪽 문제입니다.</p></div></div>
+          <div class="pp-item"><div class="pi">📊</div><div><b>보이는 값의 시점</b><p>이 화면은 만들 때 저장한 스냅샷입니다. 실시간 값과 안건 처리는 피클 앱에서 보세요.</p></div></div>
+        </div>
+        <div class="pp-foot"><b>과장하지 않습니다.</b> 이 주소는 공개되어 있고 페이지 코드도 누구나 볼 수 있습니다. 다만 내용은 잠겨 있습니다.<br>화면을 닫거나 <b>다시 잠금</b>을 누르면 PIN을 다시 넣어야 열립니다.</div>
+        <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="closeSheet()">닫기</button>
+      `;
+      document.getElementById("sheet-bg").classList.add("open");
+    }
+
+    function gotoItem(itemId) {
+      if (!itemId) return;
+      closeSheet();
+      switchTab("confirm");
+      setTimeout(() => {
+        const el = document.getElementById("item-" + itemId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 160);
+    }
+
+    function closeSheet() {
+      document.getElementById("sheet-bg").classList.remove("open");
+      currentAgentId = null;
+    }
+
+    window.addEventListener("resize", () => {
+      if (currentAgentId) { const room = roomOfAgent(currentAgentId); if (room) cropBanner(room); }
+    });
+    document.addEventListener("visibilitychange", () => { applyMotionPref(); if (!document.hidden) refreshAll(false); });
+
+    async function saveAgentCfg(agentId) {
+      if (!serverReady()) return;
+      const mode = document.getElementById("cfg-mode").value;
+      const autonomy = document.getElementById("cfg-auto").value;
+      const directive = document.getElementById("cfg-dir").value;
+      try {
+        const r = await STATIC_API("agent/config", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ agent_id: agentId, mode, autonomy, directive })
+        });
+        const d = await r.json();
+        if (d.ok) { showToast("설정을 저장했습니다"); closeSheet(); await loadAll(); }
+        else showToast("저장 실패 · 다시 시도해 주세요");
+      } catch (e) { showToast("네트워크 오류"); }
+    }
+
+    async function quickSend(targetName) {
+      const el = document.getElementById("quick-msg");
+      const txt = el ? el.value.trim() : "";
+      if (!txt) return;
+      if (!serverReady()) return;
+      el.value = "";
+      try {
+        const r = await STATIC_API("settalk/send", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target: targetName, text: txt })
+        });
+        const d = await r.json();
+        if (d.ok) { showToast(`@${targetName} 에게 전송했습니다`); loadLive(); }
+        else showToast("전송 실패 · 다시 시도해 주세요");
+      } catch (e) { showToast("네트워크 오류"); }
+    }
+
+    async function pingAgent(name) {
+      showToast(`@${name} 에게 응답 확인을 요청하는 중…`);
+      try {
+        const r = await STATIC_API("ping", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name })
+        });
+        const d = await r.json();
+        showToast(d.ok ? `@${name} 에게 응답 확인을 요청했습니다` : "요청 전송 실패");
+      } catch (e) { showToast("네트워크 오류"); }
+    }
+
+    async function addItem() {
+      const title = document.getElementById("new-title").value.trim();
+      const tag = document.getElementById("new-tag").value.trim() || "안건";
+      const agent = document.getElementById("new-agent").value;
+      if (!title) return showToast("제목을 입력해 주세요");
+      if (!serverReady()) return;
+      try {
+        const r = await STATIC_API("items", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, tag, agent })
+        });
+        const d = await r.json();
+        if (d.ok) { document.getElementById("new-title").value = ""; showToast("새 안건을 등록했습니다"); await loadAll(); }
+        else showToast("등록 실패");
+      } catch (e) { showToast("네트워크 오류"); }
+    }
+
+    /* ============================================================
+       라운지
+       ============================================================ */
+    function renderTargetChips() {
+      const host = document.getElementById("target-chips");
+      const targets = [["pepper", "페퍼"], ["muse", "뮤즈"], ["gemini", "제미나이"], ["duet", "듀엣"], ["grok", "그록"], ["dots", "닷츠"]]
+        .map(([k, nm]) => ({ k: nm, html: `${av(k, stateOf(k), 15)} ${nm}` }));
+      host.innerHTML = `<button class="chip on" onclick="pickTarget(this,'전체')">🌐 전체</button>` +
+        targets.map(t => `<button class="chip" onclick="pickTarget(this,'${t.k}')">${t.html}</button>`).join("");
+    }
+
+    function pickTarget(btn, t) {
+      SEND_TARGET = t;
+      document.querySelectorAll("#target-chips .chip").forEach(c => c.classList.remove("on"));
+      btn.classList.add("on");
+    }
+
+    function prepareSend() {
+      const txt = document.getElementById("send-text").value.trim();
+      if (!txt) return showToast("지시 내용을 입력해 주세요");
+      document.getElementById("send-preview-txt").textContent = `[대상 @${SEND_TARGET}] ${txt}`;
+      document.getElementById("send-preview").classList.remove("hide");
+    }
+    function cancelSend() { document.getElementById("send-preview").classList.add("hide"); }
+
+    async function confirmSend() {
+      const txt = document.getElementById("send-text").value.trim();
+      if (!txt) return;
+      if (!serverReady()) return;
+      try {
+        const r = await STATIC_API("settalk/send", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target: SEND_TARGET, text: txt })
+        });
+        const d = await r.json();
+        if (d.ok) { document.getElementById("send-text").value = ""; cancelSend(); showToast("셋톡 방에 전송했습니다"); loadLive(); }
+        else showToast("전송 실패 · " + (d.error || ""));
+      } catch (e) { showToast("네트워크 오류"); }
+    }
+
+    function renderLive() {
+      const host = document.getElementById("live-list");
+      const msgs = (STATE.live && STATE.live.messages) || [];
+      if (!msgs.length) {
+        host.innerHTML = `<div class="empty">${LIVE_OK ? "최근 대화가 없습니다." : "셋톡 연결을 확인하는 중입니다."}</div>`;
+        return;
+      }
+      host.innerHTML = msgs.map(m => `
+        <div class="msg">
+          <div class="msg-av ${m.owner ? "owner" : ""}">${m.owner ? av("owner", "rest", 20) : av(keyOf(m.who) || "lounge", stateOf(keyOf(m.who)), 20)}</div>
+          <div class="msg-main">
+            <div class="msg-who">${esc(m.who)}<time>${esc(String(m.ts || "").slice(11, 16))}</time></div>
+            <div class="msg-txt">${esc(m.text)}</div>
+          </div>
+        </div>`).join("");
+      document.getElementById("live-meta").textContent = `최근 ${msgs.length}건 · 최신순 · 15초 갱신`;
+    }
+
+    /* ============================================================
+       로더
+       ============================================================ */
+    function fmtAgo(sec) {
+      if (sec < 5) return "방금 업데이트";
+      if (sec < 60) return `${sec}초 전 업데이트`;
+      if (sec < 3600) return `${Math.floor(sec / 60)}분 전 업데이트`;
+      return `${Math.floor(sec / 3600)}시간 전 업데이트`;
+    }
+    setInterval(() => {
+      if (!STATE.lastSync) return;
+      if (window.STATIC || STATE.serverOk === false) {  // 정적 배포판: 스냅샷 표시를 유지한다
+        const sa = document.getElementById("sync-ago");
+        if (sa) sa.textContent = STATE.syncKst ? `스냅샷 ${String(STATE.syncKst).slice(0,5)}` : "스냅샷";
+        const cbs = document.getElementById("cb-sync-t");
+        if (cbs) cbs.textContent = "보기 전용";
+        return;
+      }
+      const sec = Math.floor((Date.now() - STATE.lastSync) / 1000);
+      document.getElementById("sync-ago").textContent = fmtAgo(sec);
+      document.getElementById("cb-sync-t").textContent = fmtAgo(sec).replace(" 업데이트", "");
+    }, 1000);
+
+    function applyLoad(d) {
+      STATE.agents = d.agents || [];
+      STATE.channels = d.channels || [];
+      STATE.items = d.items || [];
+      STATE.flows = d.flows || [];
+      STATE.characters = d.characters || {};
+      STATE.activeFlow = d.active_flow || (d.flows || [])[0] || null;
+      STATE.syncKst = d.updated_at_kst || "";
+      STATE.lastSync = Date.now();
+
+      const flows = STATE.flows;
+      const active = STATE.activeFlow;
+      if (active) {
+        const c = active.current || {};
+        const whoKey = c.agent === "lounge" ? "lounge" : c.agent === "owner" ? "owner" : c.agent;
+        const whoName = c.agent === "owner" ? "방 주인" : c.agent === "lounge" ? "셋톡" : shortName((agentById(c.agent) || {}).name || c.agent);
+        const whoState = c.state === "active" ? "active" : "attention";
+        document.getElementById("ns-main").innerHTML = `<span class="who-inline">${av(whoKey, whoState, 17)}${esc(whoName)}</span><small>${esc(c.label || "")}</small>`;
+        document.getElementById("ns-meta").innerHTML = `<span class="num">${active.done}/${active.total}</span> ›`;
+        LAST_FLOW_ID = active.id;
+      } else {
+        document.getElementById("ns-main").textContent = "진행 중인 흐름이 없습니다";
+        document.getElementById("ns-meta").textContent = "›";
+      }
+      document.getElementById("sync-ago").textContent = "방금 업데이트";
+      document.getElementById("cb-sync-t").textContent = "방금";
+      document.getElementById("kpi-agents").textContent = STATE.agents.length || 6;
+      const realPend = typeof d.pending_count === "number" ? d.pending_count : realPending();
+      document.getElementById("kpi-pending").textContent = realPend;
+      document.getElementById("kpi-pending-card").classList.toggle("alert", realPend > 0);
+      document.getElementById("map-live").textContent = d.updated_at_kst ? `${d.updated_at_kst} 동기화` : "연결됨";
+      const fsNode = document.getElementById("flow-sync");
+      if (fsNode) fsNode.textContent = d.updated_at_kst ? `동기화 ${d.updated_at_kst}` : "단계·진행률";
+      const csNode = document.getElementById("confirm-sync");
+      if (csNode) csNode.textContent = d.updated_at_kst ? `마지막 동기화 ${d.updated_at_kst} · 승인/보류하면 셋톡으로 전송` : "동기화 –";
+
+      renderRooms(); renderHubStrip(); renderChannels(); renderFlows(); renderItems(); renderReadout();
+      drawMap();            // 노드 상태(컨펌 건수·모드)를 다시 그린다
+      updateBadge();
+      applyConnState();
+    }
+
+    function updateBadge() {
+      const pending = realPending();
+      const badge = document.getElementById("nav-badge");
+      badge.textContent = pending;
+      badge.classList.toggle("hide", pending === 0);
+      const kp = document.getElementById("kpi-pending");
+      if (kp) kp.textContent = pending;
+      const kpc = document.getElementById("kpi-pending-card");
+      if (kpc) kpc.classList.toggle("alert", pending > 0);
+      const online = STATE.online == null ? STATE.agents.filter(a => a.mode !== "paused").length : STATE.online;
+      document.getElementById("kpi-online").textContent = online;
+    }
+
+    /* ============================================================
+       연결 상태 — 서버에 닿지 않으면 마지막 동기화 시각을 남기고
+       승인·보류 같은 쓰기 버튼을 잠근다 (오프라인 오동작 방지 · 닷츠 #230)
+       ============================================================ */
+    function lastSyncText() {
+      const t = STATE.lastOkSync || 0;
+      if (t) {
+        const d = new Date(t);
+        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+      return STATE.syncKst ? String(STATE.syncKst).slice(0, 5) : "–";
+    }
+    function serverReady() {
+      if (STATE.serverOk === false) {
+        showToast(`서버에 연결되지 않았습니다 · 마지막 동기화 ${lastSyncText()} · 피클 앱에서 해 주세요`);
+        return false;
+      }
+      return true;
+    }
+    function applyConnState() {
+      const off = STATE.serverOk === false;
+      const cs = document.getElementById("confirm-sync");
+      if (cs) {
+        cs.classList.toggle("off", off);
+        cs.textContent = off
+          ? `📴 서버 연결 끊김 · 마지막 동기화 ${lastSyncText()}`
+          : (STATE.syncKst ? `마지막 동기화 ${STATE.syncKst} · 승인/보류하면 셋톡으로 전송` : "동기화 –");
+        if (off) {
+          const sub = document.createElement("span");
+          sub.textContent = "이 화면은 마지막 동기화 시점 기준입니다 · 승인·보류는 피클 앱에서 해 주세요";
+          cs.appendChild(sub);
+        }
+      }
+      document.querySelectorAll("[data-write]").forEach(b => { b.disabled = off; });
+      if (off) {
+        const sa = document.getElementById("sync-ago");
+        if (sa) sa.textContent = `마지막 동기화 ${lastSyncText()} · 연결 끊김`;
+        const cbs = document.getElementById("cb-sync-t");
+        if (cbs) cbs.textContent = "연결 안 됨";
+      }
+    }
+
+    async function loadAll() {
+      try {
+        const r = await STATIC_API("load");
+        const d = await r.json();
+        if (!d || !d.ok) throw new Error("bad load");
+        STATE.serverOk = true;
+        STATE.lastOkSync = Date.now();
+        applyLoad(d);
+      } catch (e) {
+        STATE.serverOk = false;
+        applyConnState();
+        if (!(STATE.items || []).length) {
+          document.getElementById("channels-list").innerHTML = `<div class="empty">불러오지 못했습니다 · 새로고침을 눌러 주세요.</div>`;
+        }
+      }
+    }
+
+    async function loadLive() {
+      const pill = document.getElementById("live-pill");
+      try {
+        const r = await STATIC_API("live");
+        const d = await r.json();
+        LIVE_OK = !!(d.ok && d.settalk_online);
+        if (LIVE_OK) { pill.textContent = "💬 셋톡 연결"; STATE.live = d; }
+        else pill.textContent = liveOfflineText();
+        renderLive(); renderRooms();
+      } catch (e) {
+        LIVE_OK = false;
+        pill.textContent = liveOfflineText();
+        renderLive();
+      }
+    }
+
+    /* 설치본(홈 화면 앱)에는 이 앱의 서버가 닿지 않는다 — 고장처럼 보이지 않게 안내한다 */
+    function liveOfflineText() {
+      return standAlone() ? "💬 설치본 · 대화는 피클 앱에서" : "💬 셋톡 확인 필요";
+    }
+
+    function standAlone() {
+      try {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+          || window.navigator.standalone === true;
+      } catch (e) { return false; }
+    }
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => { /* 앱 안에서는 등록이 막힐 수 있다 */ });
+      });
+    }
+
+    async function discoverAgents() {
+      const pill = document.getElementById("discover-pill");
+      try {
+        const r = await STATIC_API("discover");
+        const d = await r.json();
+        if (d.ok) {
+          STATE.discovered = d;
+          STATE.online = d.online_count;
+          pill.textContent = `🔌 ${d.online_count}/${d.total} 인식`;
+          renderHubStrip(); updateBadge();
+        }
+      } catch (e) { pill.textContent = "🔌 인식 실패"; }
+    }
+
+    async function refreshAll(manual) {
+      await Promise.all([loadAll(), loadLive(), discoverAgents(), loadPhones(), runHealth(false)]);
+      if (manual) showToast("최신 상태로 동기화했습니다");
+    }
+
+    /* ============================================================
+       시작 — 저장된 첫 응답이 있으면 바로 그리고, 곧 새로 받는다
+       ============================================================ */
+    /* ✦ 정적 웹 배포판: 서버가 없으므로 시작할 때 아무것도 불러오지 않는다.
+       PIN 잠금이 풀리면 static.js 의 bootStatic() 이 화면을 채운다. */
+  </script>
+  <script src="locked.js"></script>
+  <script src="static.js"></script>
+</body>
+</html>

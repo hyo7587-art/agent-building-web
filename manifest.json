@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "에이전트 협업 빌딩",
+  "short_name": "협업 빌딩",
+  "description": "여섯 AI가 한 건물에서 일하는 모습을 한 화면에서 보는 개인용 협업 대시보드 (PIN 잠금)",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1322",
+  "theme_color": "#0a1322",
+  "categories": [
+    "productivity",
+    "work"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
